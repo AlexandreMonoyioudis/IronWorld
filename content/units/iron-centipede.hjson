@@ -1,0 +1,25 @@
+type: crawl
+name: Iron Centipede
+description: A massive relative of the Iron Crawler that rams enemy ground units and crushes structures.
+
+isEnemy: true
+health: 600
+armor: 6
+speed: 1.1
+accel: 0.08
+drag: 0.005
+hitSize: 12
+rotateSpeed: 5
+targetAir: false
+crushDamage: 4
+canDrown: false
+immunities: [melting]
+
+segments: 20
+segmentUnits: 4
+segmentMag: 0
+segmentScl: 20
+segmentPhase: 16
+segmentRotSpeed: 1.5
+segmentMaxRot: 30
+clipSize: 280
