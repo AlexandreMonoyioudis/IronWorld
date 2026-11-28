@@ -1,5 +1,6 @@
 require("cageGuard");
 require("crawlers");
+require("organicBlocks");
 require("windAirIcon");
 require("skimmerFabricator");
 require("techTree");

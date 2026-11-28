@@ -1,14 +1,14 @@
 planet: IronWorld
-sector: 16
+sector: 6
 name: Magma Field
 captureWave: 5
 difficulty: 2
 research: {
-    parent: Strange-Signals
+    parent: Creeping-Caverns
     objectives: [
         {
             type: SectorComplete
-            preset: Strange-Signals
+            preset: Creeping-Caverns
         }
     ]
 }

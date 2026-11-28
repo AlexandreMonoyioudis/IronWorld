@@ -1,0 +1,13 @@
+type: Conveyor
+name: Vein Conveyor
+description: Transports items through a translucent living vein.
+category: distribution
+buildVisibility: editorOnly
+requirements: []
+
+health: 60
+speed: 0.025
+displayedSpeed: 3.5
+pushUnits: false
+ambientSound: none
+squareSprite: false
