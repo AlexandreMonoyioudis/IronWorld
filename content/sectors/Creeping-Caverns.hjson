@@ -1,0 +1,17 @@
+planet: IronWorld
+sector: 23
+name: Creeping Caverns
+captureWave: 10
+difficulty: 2
+research: {
+    parent: Strange-Signals
+    objectives: [
+        {
+            type: SectorComplete
+            preset: Strange-Signals
+        }
+    ]
+}
+rules: {
+    loadout: []
+}

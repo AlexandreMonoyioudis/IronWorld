@@ -18,6 +18,7 @@ const Blocks = Packages.mindustry.content.Blocks;
 const Liquids = Packages.mindustry.content.Liquids;
 const Angles = Packages.arc.math.Angles;
 const Draw = Packages.arc.graphics.g2d.Draw;
+const Layer = Packages.mindustry.graphics.Layer;
 
 const crawlerBodies = new java.util.WeakHashMap();
 const crawlerSegmentSpacing = 3;
@@ -57,6 +58,47 @@ function crawlerBody(unit) {
     return body;
 }
 
+function prepareCocoonCrawler(unit, cocoon) {
+    if (unit.type.id !== ironCrawlerType.id || crawlerBodies.get(unit) != null) return;
+
+    const segments = [];
+    const count = crawlerSegmentCount(unit);
+    const angle = cocoon.rotdeg() * Math.PI / 180;
+    const cosine = Math.cos(angle);
+    const sine = Math.sin(angle);
+    const radius = 4.5;
+    // A circular coil keeps the full tail within the cocoon until it is pulled out.
+    let parentX = cocoon.x;
+    let parentY = cocoon.y;
+    for (let i = count - 1; i >= 0; i--) {
+        var turn = (count - i) * 2 * Math.asin(crawlerSegmentSpacing / (2 * radius));
+        var along = -radius * Math.sin(turn);
+        var across = radius * (1 - Math.cos(turn));
+        var x = cocoon.x + along * cosine - across * sine;
+        var y = cocoon.y + along * sine + across * cosine;
+        segments[i] = {
+            x: x, y: y, rotation: Angles.angle(x, y, parentX, parentY),
+            submersion: 0, lavaFloor: null
+        };
+        parentX = x;
+        parentY = y;
+    }
+    crawlerBodies.put(unit, {
+        id: unit.id, x: cocoon.x + cocoon.payVector.x, y: cocoon.y + cocoon.payVector.y,
+        segments: segments, submersion: 0, lavaFloor: null, cocoon: cocoon
+    });
+}
+
+function insideCocoon(cocoon, x, y) {
+    const halfSize = cocoon.block.size * Vars.tilesize / 2;
+    return Math.abs(x - cocoon.x) <= halfSize && Math.abs(y - cocoon.y) <= halfSize;
+}
+
+function crawlerEmerging(unit, cocoon) {
+    const body = crawlerBodies.get(unit);
+    return body != null && body.cocoon != null && body.cocoon.equals(cocoon) && unit.isValid();
+}
+
 function updateCrawlerBody(unit) {
     let body = crawlerBody(unit);
     const spacing = crawlerSpacing(unit);
@@ -86,6 +128,14 @@ function updateCrawlerBody(unit) {
         }
         parentX = segment.x;
         parentY = segment.y;
+    }
+    if (body.cocoon != null) {
+        let inside = insideCocoon(body.cocoon, unit.x, unit.y);
+        for (let i = 0; i < body.segments.length && !inside; i++) {
+            var part = body.segments[i];
+            inside = insideCocoon(body.cocoon, part.x, part.y);
+        }
+        if (!body.cocoon.isValid() || (unit.isAdded() && !inside)) body.cocoon = null;
     }
     return body;
 }
@@ -158,10 +208,12 @@ function createCrawlerType(name, lengthHealth) {
             const body = updateCrawlerBody(unit);
             const headDrowning = unit.drownTime;
             const headFloor = unit.lastDrownFloor;
+            const layer = Draw.z();
             try {
                 if (!lengthHealth) {
                     for (let i = 0; i < body.segments.length; i++) {
                         var legSegment = body.segments[i];
+                        Draw.z(body.cocoon != null && insideCocoon(body.cocoon, legSegment.x, legSegment.y) ? Layer.blockOver : layer);
                         unit.drownTime = legSegment.submersion;
                         unit.lastDrownFloor = legSegment.lavaFloor;
                         this.super$applyColor(unit);
@@ -180,6 +232,7 @@ function createCrawlerType(name, lengthHealth) {
                     var regions = pass === 0 ? this.segmentOutlineRegions : this.segmentRegions;
                     for (let i = 0; i < body.segments.length; i++) {
                         var segment = body.segments[i];
+                        Draw.z(body.cocoon != null && insideCocoon(body.cocoon, segment.x, segment.y) ? Layer.blockOver : layer);
                         unit.drownTime = segment.submersion;
                         unit.lastDrownFloor = segment.lavaFloor;
                         this.super$applyColor(unit);
@@ -197,6 +250,7 @@ function createCrawlerType(name, lengthHealth) {
                 unit.drownTime = headDrowning;
                 unit.lastDrownFloor = headFloor;
                 Draw.reset();
+                Draw.z(layer);
             }
         }
     });
@@ -265,4 +319,9 @@ Events.on(ContentInitEvent, function () {
     }
     ironCentipedeType.aiController = createCrawlerAI;
 });
+
+module.exports = {
+    prepareCocoonCrawler: prepareCocoonCrawler,
+    crawlerEmerging: crawlerEmerging
+};
 })();
