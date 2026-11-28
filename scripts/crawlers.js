@@ -1,5 +1,6 @@
 (function () {
 const Events = Packages.arc.Events;
+const Core = Packages.arc.Core;
 const Trigger = Packages.mindustry.game.EventType.Trigger;
 const Groups = Packages.mindustry.gen.Groups;
 const Log = Packages.arc.util.Log;
@@ -8,6 +9,7 @@ const Vars = Packages.mindustry.Vars;
 const ContentInitEvent = Packages.mindustry.game.EventType.ContentInitEvent;
 const ContentType = Packages.mindustry.ctype.ContentType;
 const GroundAI = Packages.mindustry.ai.types.GroundAI;
+const Units = Packages.mindustry.entities.Units;
 const Mathf = Packages.arc.math.Mathf;
 const UnitType = Packages.mindustry.type.UnitType;
 const CrawlUnit = Packages.mindustry.gen.CrawlUnit;
@@ -23,9 +25,15 @@ const crawlerResetDistance = 24;
 const crawlerSubmergedAlpha = 0.3;
 const crawlerMaxDrowning = 0.98;
 const crawlerLavaDrownTime = 345;
+let centipedeLegRegion = null;
 
 function crawlerSegmentCount(unit) {
+    if (unit.type.id === ironCentipedeType.id) return unit.type.segments;
     return Mathf["randomSeed(long,int,int)"](unit.id, 5, unit.type.segments);
+}
+
+function crawlerSpacing(unit) {
+    return unit.type.id === ironCentipedeType.id ? crawlerSegmentSpacing * 2 : crawlerSegmentSpacing;
 }
 
 function crawlerBody(unit) {
@@ -34,7 +42,7 @@ function crawlerBody(unit) {
         const segments = [];
         const segmentCount = crawlerSegmentCount(unit);
         for (let i = 0; i < segmentCount; i++) {
-            var distance = (segmentCount - i) * crawlerSegmentSpacing;
+            var distance = (segmentCount - i) * crawlerSpacing(unit);
             segments.push({
                 x: unit.x + Angles.trnsx(unit.rotation + 180, distance),
                 y: unit.y + Angles.trnsy(unit.rotation + 180, distance),
@@ -51,6 +59,7 @@ function crawlerBody(unit) {
 
 function updateCrawlerBody(unit) {
     let body = crawlerBody(unit);
+    const spacing = crawlerSpacing(unit);
     const dx = unit.x - body.x;
     const dy = unit.y - body.y;
     if (dx * dx + dy * dy > crawlerResetDistance * crawlerResetDistance) {
@@ -68,12 +77,12 @@ function updateCrawlerBody(unit) {
         var y = parentY - segment.y;
         var distance = Math.sqrt(x * x + y * y);
         if (distance > 0.001) {
-            segment.x = parentX - x * crawlerSegmentSpacing / distance;
-            segment.y = parentY - y * crawlerSegmentSpacing / distance;
+            segment.x = parentX - x * spacing / distance;
+            segment.y = parentY - y * spacing / distance;
             segment.rotation = Angles.angle(segment.x, segment.y, parentX, parentY);
         } else {
-            segment.x = parentX + Angles.trnsx(segment.rotation + 180, crawlerSegmentSpacing);
-            segment.y = parentY + Angles.trnsy(segment.rotation + 180, crawlerSegmentSpacing);
+            segment.x = parentX + Angles.trnsx(segment.rotation + 180, spacing);
+            segment.y = parentY + Angles.trnsy(segment.rotation + 180, spacing);
         }
         parentX = segment.x;
         parentY = segment.y;
@@ -107,60 +116,99 @@ function crawlerDrowningAlpha(progress) {
     return 1 - (1 - crawlerSubmergedAlpha) * progress / crawlerMaxDrowning;
 }
 
-const ironCrawlerType = extend(UnitType, "iron-crawler", {
-    create: function (team) {
-        const unit = this.super$create(team);
-        unit.maxHealth = crawlerSegmentCount(unit) * 3;
-        unit.health = unit.maxHealth;
-        return unit;
-    },
-    update: function (unit) {
-        this.super$update(unit);
-        unit.maxHealth = crawlerSegmentCount(unit) * 3;
-        unit.health = Math.min(unit.health, unit.maxHealth);
-    },
-    applyColor: function (unit) {
-        this.super$applyColor(unit);
-        if (unit.drownTime > 0) Draw.alpha(crawlerDrowningAlpha(unit.drownTime));
-    },
-    applyOutlineColor: function (unit) {
-        this.super$applyOutlineColor(unit);
-        if (unit.drownTime > 0) Draw.alpha(crawlerDrowningAlpha(unit.drownTime));
-    },
-    drawCrawl: function (unit) {
-        const body = updateCrawlerBody(unit);
-        const headDrowning = unit.drownTime;
-        const headFloor = unit.lastDrownFloor;
-        try {
-            for (let pass = 0; pass < 2; pass++) {
-                var regions = pass === 0 ? this.segmentOutlineRegions : this.segmentRegions;
-                for (let i = 0; i < body.segments.length; i++) {
-                    var segment = body.segments[i];
-                    unit.drownTime = segment.submersion;
-                    unit.lastDrownFloor = segment.lavaFloor;
-                    this.super$applyColor(unit);
-                    if (pass === 0) this.super$applyOutlineColor(unit);
-                    if (segment.submersion > 0) Draw.alpha(crawlerDrowningAlpha(segment.submersion));
-                    Draw.rect(regions[i], segment.x, segment.y, segment.rotation - 90);
-                    if (this.drawCell && pass !== 0 && this.segmentCellRegions[i].found()) {
-                        Draw.color(this.cellColor(unit));
-                        if (segment.submersion > 0) Draw.alpha(crawlerDrowningAlpha(segment.submersion));
-                        Draw.rect(this.segmentCellRegions[i], segment.x, segment.y, segment.rotation - 90);
+function createCrawlerType(name, lengthHealth) {
+    return extend(UnitType, name, {
+        load: function () {
+            this.super$load();
+            if (!lengthHealth) centipedeLegRegion = Core.atlas.find(this.name + "-legs");
+        },
+        create: function (team) {
+            const unit = this.super$create(team);
+            if (lengthHealth) {
+                unit.maxHealth = crawlerSegmentCount(unit) * 3;
+                unit.health = unit.maxHealth;
+            }
+            return unit;
+        },
+        update: function (unit) {
+            this.super$update(unit);
+            if (lengthHealth) {
+                unit.maxHealth = crawlerSegmentCount(unit) * 3;
+                unit.health = Math.min(unit.health, unit.maxHealth);
+            } else if (!Vars.net.client() && unit.moving()) {
+                const radius = unit.hitSize / 2 + 2;
+                Units.nearbyEnemies(unit.team, unit.x - radius, unit.y - radius, radius * 2, radius * 2,
+                    cons(function (other) {
+                        if (other.isGrounded() && other.hittable() && other.targetable(unit.team) &&
+                            other.within(unit.x, unit.y, radius + other.hitSize / 2)) {
+                            other.damageContinuous(6 * Vars.state.rules.unitDamage(unit.team));
+                        }
+                    }));
+            }
+        },
+        applyColor: function (unit) {
+            this.super$applyColor(unit);
+            if (unit.drownTime > 0) Draw.alpha(crawlerDrowningAlpha(unit.drownTime));
+        },
+        applyOutlineColor: function (unit) {
+            this.super$applyOutlineColor(unit);
+            if (unit.drownTime > 0) Draw.alpha(crawlerDrowningAlpha(unit.drownTime));
+        },
+        drawCrawl: function (unit) {
+            const body = updateCrawlerBody(unit);
+            const headDrowning = unit.drownTime;
+            const headFloor = unit.lastDrownFloor;
+            try {
+                if (!lengthHealth) {
+                    for (let i = 0; i < body.segments.length; i++) {
+                        var legSegment = body.segments[i];
+                        unit.drownTime = legSegment.submersion;
+                        unit.lastDrownFloor = legSegment.lavaFloor;
+                        this.super$applyColor(unit);
+                        if (legSegment.submersion > 0) Draw.alpha(crawlerDrowningAlpha(legSegment.submersion));
+                        for (let pair = 0; pair < 2; pair++) {
+                            var offset = (pair - 0.5) * crawlerSpacing(unit) / 2;
+                            var legSwing = Math.sin(unit.crawlTime / 8 + (i * 2 + pair) * 0.8) * 10;
+                            Draw.rect(centipedeLegRegion,
+                                legSegment.x + Angles.trnsx(legSegment.rotation, offset),
+                                legSegment.y + Angles.trnsy(legSegment.rotation, offset),
+                                legSegment.rotation - 90 + legSwing);
+                        }
                     }
                 }
+                for (let pass = 0; pass < 2; pass++) {
+                    var regions = pass === 0 ? this.segmentOutlineRegions : this.segmentRegions;
+                    for (let i = 0; i < body.segments.length; i++) {
+                        var segment = body.segments[i];
+                        unit.drownTime = segment.submersion;
+                        unit.lastDrownFloor = segment.lavaFloor;
+                        this.super$applyColor(unit);
+                        if (pass === 0) this.super$applyOutlineColor(unit);
+                        if (segment.submersion > 0) Draw.alpha(crawlerDrowningAlpha(segment.submersion));
+                        Draw.rect(regions[i], segment.x, segment.y, segment.rotation - 90);
+                        if (this.drawCell && pass !== 0 && this.segmentCellRegions[i].found()) {
+                            Draw.color(this.cellColor(unit));
+                            if (segment.submersion > 0) Draw.alpha(crawlerDrowningAlpha(segment.submersion));
+                            Draw.rect(this.segmentCellRegions[i], segment.x, segment.y, segment.rotation - 90);
+                        }
+                    }
+                }
+            } finally {
+                unit.drownTime = headDrowning;
+                unit.lastDrownFloor = headFloor;
+                Draw.reset();
             }
-        } finally {
-            unit.drownTime = headDrowning;
-            unit.lastDrownFloor = headFloor;
-            Draw.reset();
         }
-    }
-});
+    });
+}
 
+const ironCrawlerType = createCrawlerType("iron-crawler", true);
+const ironCentipedeType = createCrawlerType("iron-centipede", false);
 const crawlerEntityProvider = prov(function () {
     return CrawlUnit.create();
 });
 ironCrawlerType.constructor = crawlerEntityProvider;
+ironCentipedeType.constructor = crawlerEntityProvider;
 EntityMapping.register("ironworld-crawler-hitbox", crawlerEntityProvider);
 
 Events.on(Packages.mindustry.game.EventType.ResetEvent, function () {
@@ -170,7 +218,7 @@ Events.on(Packages.mindustry.game.EventType.ResetEvent, function () {
 Events.run(Trigger.update, function () {
     if (Vars.headless || !Vars.state.isGame() || Vars.state.isPaused()) return;
     Groups.unit.each(function (unit) {
-        if (unit.type.id !== ironCrawlerType.id) return;
+        if (unit.type.id !== ironCrawlerType.id && unit.type.id !== ironCentipedeType.id) return;
         const body = updateCrawlerBody(unit);
         updateCrawlerSubmersion(body, unit.x, unit.y);
         for (let i = 0; i < body.segments.length; i++) {
@@ -215,5 +263,6 @@ Events.on(ContentInitEvent, function () {
     } else {
         ironCrawler.aiController = createCrawlerAI;
     }
+    ironCentipedeType.aiController = createCrawlerAI;
 });
 })();
