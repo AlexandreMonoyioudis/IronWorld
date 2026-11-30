@@ -29,6 +29,9 @@ function createCageGuardBuilderAI() {
         useFallback: function () {
             return false;
         },
+        shouldShoot: function () {
+            return !this.unit.activelyBuilding() && this.unit.type.canAttack;
+        },
         updateMovement: function () {
             const unit = this.unit;
             const core = unit.closestCore();
