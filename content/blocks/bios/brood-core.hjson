@@ -1,0 +1,12 @@
+type: CoreBlock
+name: "Core: Brood"
+description: A living core that deploys Brood Keepers.
+size: 5
+health: 3000
+itemCapacity: 4000
+unitCapModifier: 18
+unitType: brood-keeper
+category: effect
+squareSprite: false
+requirements: ["Iron/1600", "Cobalt/1000", "metal-cement/300"]
+research: { parent: "core-cage" }

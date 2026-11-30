@@ -1,0 +1,37 @@
+type: legs
+name: Iron Mite
+description: A small, quick brood insect that bites ground targets at close range.
+research: { parent: "brood-chamber" }
+health: 120
+armor: 1
+speed: 1.4
+hitSize: 8
+rotateSpeed: 6
+targetAir: false
+legCount: 8
+legLength: 11
+legBaseOffset: 1
+legSpeed: 0.4
+legMoveSpace: 1.1
+weapons: [
+    {
+        x: 0
+        y: 2
+        shootY: 0
+        mirror: false
+        reload: 25
+        shootSound: none
+        bullet: {
+            type: BasicBulletType
+            speed: 4
+            lifetime: 3
+            damage: 14
+            width: 0
+            height: 0
+            keepVelocity: false
+            collidesAir: false
+            shootEffect: none
+            smokeEffect: none
+        }
+    }
+]

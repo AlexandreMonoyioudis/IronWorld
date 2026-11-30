@@ -6,6 +6,8 @@ const BuilderAI = Packages.mindustry.ai.types.BuilderAI;
 const Log = Packages.arc.util.Log;
 const Time = Packages.arc.util.Time;
 const Units = Packages.mindustry.entities.Units;
+const ConstructBuild = Packages.mindustry.world.blocks.ConstructBlock.ConstructBuild;
+const Build = Packages.mindustry.world.Build;
 const Vars = Packages.mindustry.Vars;
 
 const cageGuardBuildRadius = 60 * Vars.tilesize;
@@ -30,9 +32,9 @@ function createCageGuardBuilderAI() {
         updateMovement: function () {
             const unit = this.unit;
             const core = unit.closestCore();
-            const bullet = unit.type.weapons.first().bullet;
+            const bullet = unit.type.weapons.size > 0 ? unit.type.weapons.first().bullet : null;
             let enemy = null;
-            if (core != null && unit.within(core.x, core.y, cageGuardPursuitRadius)) {
+            if (bullet != null && core != null && unit.within(core.x, core.y, cageGuardPursuitRadius)) {
                 enemy = Units.closestTarget(unit.team, unit.x, unit.y, this.fleeRange,
                     boolf(function (target) {
                         return target.within(core.x, core.y, cageGuardPursuitRadius) &&
@@ -93,17 +95,38 @@ function createCageGuardBuilderAI() {
                         break;
                     }
                 }
+                currentPlan = unit.buildPlan();
             }
 
-            const previousBuildRadius = BuilderAI.buildRadius;
             this.onlyAssist = true;
             this.following = null;
             this.assistFollowing = null;
-            BuilderAI.buildRadius = Math.min(previousBuildRadius, Math.max(1, unit.type.buildRange - unit.type.hitSize * 2));
-            try {
-                this.super$updateMovement();
-            } finally {
-                BuilderAI.buildRadius = previousBuildRadius;
+            if (currentPlan != null && unit.type.buildRange < 20) {
+                const tile = currentPlan.tile();
+                const constructing = tile != null && tile.build instanceof ConstructBuild &&
+                    (currentPlan.breaking || tile.build.current.equals(currentPlan.block));
+                const valid = tile != null && (constructing || (currentPlan.breaking
+                    ? Build.validBreak(unit.team, currentPlan.x, currentPlan.y)
+                    : Build.validPlaceIgnoreUnits(
+                        currentPlan.block, unit.team, currentPlan.x, currentPlan.y, currentPlan.rotation, true, true
+                    )));
+                if (!valid) {
+                    unit.clearBuilding();
+                    unit.updateBuilding = false;
+                } else {
+                    unit.updateBuilding = true;
+                    if (!unit.within(currentPlan, unit.type.buildRange * 0.5)) {
+                        this.moveTo(currentPlan, unit.type.buildRange * 0.25, 5);
+                    }
+                }
+            } else {
+                const previousBuildRadius = BuilderAI.buildRadius;
+                BuilderAI.buildRadius = Math.min(previousBuildRadius, Math.max(1, unit.type.buildRange - unit.type.hitSize * 2));
+                try {
+                    this.super$updateMovement();
+                } finally {
+                    BuilderAI.buildRadius = previousBuildRadius;
+                }
             }
 
             currentPlan = unit.buildPlan();
@@ -122,14 +145,16 @@ function createCageGuardBuilderAI() {
 }
 
 Events.on(ContentInitEvent, function () {
-    const cageGuard = Vars.content.getByName(ContentType.unit, "ironworld-cage-guard");
-    if (cageGuard == null) {
-        Log.err("[IronWorld] Could not find the Cage Guard to configure its builder AI.");
-    } else {
-        const defaultController = cageGuard.controller;
-        cageGuard.controller = function (unit) {
-            return unit.team.isAI() ? createCageGuardBuilderAI() : defaultController.get(unit);
-        };
-    }
+    ["cage-guard", "brood-keeper"].forEach(function (name) {
+        const type = Vars.content.getByName(ContentType.unit, "ironworld-" + name);
+        if (type == null) {
+            Log.err("[IronWorld] Could not find " + name + " to configure its builder AI.");
+        } else {
+            const defaultController = type.controller;
+            type.controller = function (unit) {
+                return unit.team.isAI() ? createCageGuardBuilderAI() : defaultController.get(unit);
+            };
+        }
+    });
 });
 })();

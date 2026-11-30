@@ -1,6 +1,8 @@
 require("cageGuard");
-require("crawlers");
-require("organicBlocks");
+require("bios/crawlers");
+require("bios/insects");
+require("bios/organicBlocks");
+require("sporeCultivator");
 require("windAirIcon");
 require("skimmerFabricator");
 require("techTree");

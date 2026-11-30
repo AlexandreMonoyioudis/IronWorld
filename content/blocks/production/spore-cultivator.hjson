@@ -1,0 +1,25 @@
+type: AttributeCrafter
+name: Geothermal Spore Cultivator
+description: Duplicates spore pods using gravel and oxygen. Requires hot ground; production scales with the heat beneath it.
+size: 2
+health: 280
+category: crafting
+hasLiquids: true
+itemCapacity: 20
+liquidCapacity: 20
+attribute: heat
+baseEfficiency: 0
+boostScale: 0.25
+maxBoost: 1
+minEfficiency: 0.001
+scaleLiquidConsumption: true
+craftTime: 120
+outputItem: spore-pod/2
+consumes: {
+    items: ["spore-pod/1", "gravel/2"]
+    liquid: oxygen/0.05
+}
+requirements: ["Iron/90", "Cobalt/50", "Permendur/20"]
+research: {
+    parent: air-splitter
+}

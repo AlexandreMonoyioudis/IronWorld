@@ -1,0 +1,10 @@
+name: Oxygen
+description: A reactive gas separated from air.
+color: a4d9e8
+gas: true
+flammability: 0
+explosiveness: 0
+temperature: 0.5
+viscosity: 0.01
+coolant: false
+research: wind-air

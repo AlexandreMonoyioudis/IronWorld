@@ -1,0 +1,10 @@
+name: Stale Air
+description: The remaining gas after oxygen is separated from air.
+color: 9ba29f
+gas: true
+flammability: 0
+explosiveness: 0
+temperature: 0.5
+viscosity: 0.01
+coolant: false
+research: wind-air

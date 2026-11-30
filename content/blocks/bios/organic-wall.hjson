@@ -1,0 +1,8 @@
+type: Wall
+name: Organic Metal Wall
+description: A weak, blurred iron barrier protecting the brood.
+size: 1
+health: 107
+category: defense
+requirements: ["Iron/6", "metal-cement/2"]
+research: { parent: "brood-core" }

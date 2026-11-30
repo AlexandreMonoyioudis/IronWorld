@@ -1,0 +1,14 @@
+type: UnitFactory
+name: Brood Chamber
+description: Hatches mites and beetles from metal within an organic cocoon.
+size: 3
+squareSprite: false
+health: 450
+category: units
+hasPower: false
+plans: [
+    { unit: "iron-mite", time: 600, requirements: ["Iron/15"] }
+    { unit: "iron-beetle", time: 1200, requirements: ["Iron/40", "metal-cement/10"] }
+]
+requirements: ["Iron/120", "Cobalt/60", "metal-cement/30"]
+research: { parent: "brood-core" }
