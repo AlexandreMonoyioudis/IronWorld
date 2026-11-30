@@ -1,6 +1,6 @@
 type: legs
 name: Brood Keeper
-description: A spider-like core unit that builds and mines for the brood.
+description: A spider-like core unit that builds, mines, and bites ground targets for the brood.
 health: 180
 armor: 3
 speed: 1.6
@@ -17,3 +17,25 @@ legLength: 18
 legBaseOffset: 2
 legSpeed: 0.3
 legMoveSpace: 1.2
+weapons: [
+    {
+        x: 0
+        y: 2
+        shootY: 0
+        mirror: false
+        reload: 25
+        shootSound: none
+        bullet: {
+            type: BasicBulletType
+            speed: 4
+            lifetime: 3
+            damage: 14
+            width: 0
+            height: 0
+            keepVelocity: false
+            collidesAir: false
+            shootEffect: none
+            smokeEffect: none
+        }
+    }
+]
