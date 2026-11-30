@@ -1,0 +1,18 @@
+type: Drill
+name: Marrow Drill
+description: A living organ that extracts surface ores.
+category: production
+requirements: ["Iron/40", "metal-cement/10"]
+research: { parent: "brood-core" }
+
+size: 3
+squareSprite: false
+health: 350
+tier: 2
+drillTime: 450
+itemCapacity: 20
+hasLiquids: false
+drawMineItem: false
+drawSpinSprite: false
+updateEffect: none
+ambientSound: none

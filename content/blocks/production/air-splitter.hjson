@@ -1,0 +1,21 @@
+type: GenericCrafter
+name: Air Splitter
+description: Separates air into oxygen and stale air. Both outputs must have room.
+size: 2
+health: 260
+category: crafting
+rotate: true
+hasLiquids: true
+liquidCapacity: 30
+craftTime: 60
+dumpExtraLiquid: false
+liquidOutputDirections: [0, 2]
+outputLiquids: ["oxygen/0.02", "stale-air/0.08"]
+consumes: {
+    power: 1
+    liquid: wind-air/0.1
+}
+requirements: ["Iron/80", "Cobalt/40", "Permendur/20"]
+research: {
+    parent: wind-collector
+}

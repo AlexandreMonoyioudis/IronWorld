@@ -4,6 +4,7 @@ const ContentInitEvent = Packages.mindustry.game.EventType.ContentInitEvent;
 const ContentType = Packages.mindustry.ctype.ContentType;
 const Vars = Packages.mindustry.Vars;
 const TechTreeNode = Packages.mindustry.content.TechTree.TechNode;
+const Produce = Packages.mindustry.game.Objectives.Produce;
 const Log = Packages.arc.util.Log;
 
 Events.on(ContentInitEvent, function () {
@@ -20,6 +21,22 @@ Events.on(ContentInitEvent, function () {
             slag.techNode = existingSlagNode;
         }
         Log.info("[IronWorld] Added a Slag node after Permendur without replacing existing tech-tree nodes.");
+    }
+
+    const gravel = Vars.content.getByName(ContentType.item, "ironworld-gravel");
+    const sporePod = Vars.content.getByName(ContentType.item, "spore-pod");
+    if (gravel == null || sporePod == null) {
+        Log.err("[IronWorld] Could not find Gravel or vanilla Spore Pod to add the IronWorld tech-tree node.");
+    } else if (gravel.techNode == null) {
+        Log.err("[IronWorld] Gravel has no tech-tree node; could not add Spore Pod after it.");
+    } else {
+        const existingSporeNode = sporePod.techNode;
+        const sporeNode = new TechTreeNode(gravel.techNode, sporePod, sporePod.researchRequirements());
+        sporeNode.objectives.add(new Produce(sporePod));
+        if (existingSporeNode != null) {
+            sporePod.techNode = existingSporeNode;
+        }
+        Log.info("[IronWorld] Added a Spore Pod node after Gravel without replacing existing tech-tree nodes.");
     }
 });
 })();
