@@ -26,14 +26,15 @@ const crawlerResetDistance = 24;
 const crawlerSubmergedAlpha = 0.3;
 const crawlerMaxDrowning = 0.98;
 const crawlerLavaDrownTime = 345;
-let centipedeLegRegion = null;
+const centipedeLegRegions = {};
 
 function crawlerSegmentCount(unit) {
-    if (unit.type.id === ironCentipedeType.id) return unit.type.segments;
+    if (unit.type.id !== ironCrawlerType.id) return unit.type.segments;
     return Mathf["randomSeed(long,int,int)"](unit.id, 5, unit.type.segments);
 }
 
 function crawlerSpacing(unit) {
+    if (unit.type.id === ironLeviathanType.id) return crawlerSegmentSpacing * 4;
     return unit.type.id === ironCentipedeType.id ? crawlerSegmentSpacing * 2 : crawlerSegmentSpacing;
 }
 
@@ -170,7 +171,7 @@ function createCrawlerType(name, lengthHealth) {
     return extend(UnitType, name, {
         load: function () {
             this.super$load();
-            if (!lengthHealth) centipedeLegRegion = Core.atlas.find(this.name + "-legs");
+            if (!lengthHealth) centipedeLegRegions[name] = Core.atlas.find(this.name + "-legs");
         },
         create: function (team) {
             const unit = this.super$create(team);
@@ -191,7 +192,8 @@ function createCrawlerType(name, lengthHealth) {
                     cons(function (other) {
                         if (other.isGrounded() && other.hittable() && other.targetable(unit.team) &&
                             other.within(unit.x, unit.y, radius + other.hitSize / 2)) {
-                            other.damageContinuous(6 * Vars.state.rules.unitDamage(unit.team));
+                            const ramDamage = name === "iron-leviathan" ? 24 : 6;
+                            other.damageContinuous(ramDamage * Vars.state.rules.unitDamage(unit.team));
                         }
                     }));
             }
@@ -221,7 +223,7 @@ function createCrawlerType(name, lengthHealth) {
                         for (let pair = 0; pair < 2; pair++) {
                             var offset = (pair - 0.5) * crawlerSpacing(unit) / 2;
                             var legSwing = Math.sin(unit.crawlTime / 8 + (i * 2 + pair) * 0.8) * 10;
-                            Draw.rect(centipedeLegRegion,
+                            Draw.rect(centipedeLegRegions[name],
                                 legSegment.x + Angles.trnsx(legSegment.rotation, offset),
                                 legSegment.y + Angles.trnsy(legSegment.rotation, offset),
                                 legSegment.rotation - 90 + legSwing);
@@ -258,11 +260,13 @@ function createCrawlerType(name, lengthHealth) {
 
 const ironCrawlerType = createCrawlerType("iron-crawler", true);
 const ironCentipedeType = createCrawlerType("iron-centipede", false);
+const ironLeviathanType = createCrawlerType("iron-leviathan", false);
 const crawlerEntityProvider = prov(function () {
     return CrawlUnit.create();
 });
 ironCrawlerType.constructor = crawlerEntityProvider;
 ironCentipedeType.constructor = crawlerEntityProvider;
+ironLeviathanType.constructor = crawlerEntityProvider;
 EntityMapping.register("ironworld-crawler-hitbox", crawlerEntityProvider);
 
 Events.on(Packages.mindustry.game.EventType.ResetEvent, function () {
@@ -272,7 +276,8 @@ Events.on(Packages.mindustry.game.EventType.ResetEvent, function () {
 Events.run(Trigger.update, function () {
     if (Vars.headless || !Vars.state.isGame() || Vars.state.isPaused()) return;
     Groups.unit.each(function (unit) {
-        if (unit.type.id !== ironCrawlerType.id && unit.type.id !== ironCentipedeType.id) return;
+        if (unit.type.id !== ironCrawlerType.id && unit.type.id !== ironCentipedeType.id &&
+            unit.type.id !== ironLeviathanType.id) return;
         const body = updateCrawlerBody(unit);
         updateCrawlerSubmersion(body, unit.x, unit.y);
         for (let i = 0; i < body.segments.length; i++) {
@@ -318,6 +323,7 @@ Events.on(ContentInitEvent, function () {
         ironCrawler.aiController = createCrawlerAI;
     }
     ironCentipedeType.aiController = createCrawlerAI;
+    ironLeviathanType.aiController = createCrawlerAI;
 });
 
 module.exports = {
