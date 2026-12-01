@@ -2,7 +2,7 @@ type: legs
 name: Iron Beetle
 description: An armored brood beetle that bites ground targets at close range.
 research: { parent: "iron-mite" }
-health: 420
+health: 320
 armor: 7
 speed: 0.7
 hitSize: 15

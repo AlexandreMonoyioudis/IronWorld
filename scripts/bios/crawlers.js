@@ -9,13 +9,15 @@ const Vars = Packages.mindustry.Vars;
 const ContentInitEvent = Packages.mindustry.game.EventType.ContentInitEvent;
 const ContentType = Packages.mindustry.ctype.ContentType;
 const GroundAI = Packages.mindustry.ai.types.GroundAI;
+const CommandAI = Packages.mindustry.ai.types.CommandAI;
+const Pathfinder = Packages.mindustry.ai.Pathfinder;
+const Team = Packages.mindustry.game.Team;
 const Units = Packages.mindustry.entities.Units;
 const Mathf = Packages.arc.math.Mathf;
 const UnitType = Packages.mindustry.type.UnitType;
 const CrawlUnit = Packages.mindustry.gen.CrawlUnit;
 const EntityMapping = Packages.mindustry.gen.EntityMapping;
 const Blocks = Packages.mindustry.content.Blocks;
-const Liquids = Packages.mindustry.content.Liquids;
 const Angles = Packages.arc.math.Angles;
 const Draw = Packages.arc.graphics.g2d.Draw;
 const Layer = Packages.mindustry.graphics.Layer;
@@ -27,6 +29,41 @@ const crawlerSubmergedAlpha = 0.3;
 const crawlerMaxDrowning = 0.98;
 const crawlerLavaDrownTime = 345;
 const centipedeLegRegions = {};
+const slagField = Pathfinder.fieldTypes.size;
+if (slagField >= Pathfinder.maxFields) throw new Error("[IronWorld] No flowfield slot available for slag pathfinding.");
+
+let slagTiles = null;
+Events.on(Packages.mindustry.game.EventType.WorldLoadEvent, function () {
+    const tiles = Vars.world.tiles;
+    slagTiles = new java.util.concurrent.atomic.AtomicIntegerArray(tiles.width * tiles.height);
+    for (let i = 0; i < slagTiles.length(); i++) {
+        slagTiles.set(i, tiles.geti(i).floor() === Blocks.slag ? 1 : 0);
+    }
+});
+Events.on(Packages.mindustry.game.EventType.TileFloorChangeEvent, function (event) {
+    if (slagTiles != null && !Vars.state.isEditor()) {
+        slagTiles.set(event.tile.array(), event.tile.floor() === Blocks.slag ? 1 : 0);
+    }
+});
+Pathfinder.fieldTypes.add(prov(function () {
+    const tiles = slagTiles;
+    if (tiles == null) throw new Error("[IronWorld] Slag pathfinding initialized before the world loaded.");
+    return extend(Pathfinder.EnemyCoreField, {
+        getPositions: function (out) {
+            const team = this.team;
+            Groups.build.each(cons(function (building) {
+                if (building.isValid() && building.team !== team &&
+                    building.team !== Team.derelict && building.block.targetable) {
+                    out.add(building.tile.array());
+                }
+            }));
+        },
+        getCost: function (packedTiles, pos) {
+            const cost = this.super$getCost(packedTiles, pos);
+            return tiles.get(pos) === 1 && cost >= 6000 ? cost - 6000 : cost;
+        }
+    });
+}));
 
 function crawlerSegmentCount(unit) {
     if (unit.type.id !== ironCrawlerType.id) return unit.type.segments;
@@ -145,11 +182,7 @@ function crawlerLavaFloor(x, y) {
     const tile = Vars.world.tileWorld(x, y);
     if (tile == null || tile.block() !== Blocks.air) return null;
     const floor = tile.floor();
-    const lava = (floor.isLiquid && floor.liquidDrop === Liquids.slag) ||
-        floor.name === "ironworld-molten-iron" ||
-        floor.name === "ironworld-molten-iron-hot" ||
-        floor.name === "ironworld-molten-iron-warm";
-    return lava ? floor : null;
+    return floor === Blocks.slag ? floor : null;
 }
 
 function updateCrawlerSubmersion(state, x, y) {
@@ -271,6 +304,7 @@ EntityMapping.register("ironworld-crawler-hitbox", crawlerEntityProvider);
 
 Events.on(Packages.mindustry.game.EventType.ResetEvent, function () {
     crawlerBodies.clear();
+    slagTiles = null;
 });
 
 Events.run(Trigger.update, function () {
@@ -294,6 +328,12 @@ let invalidCrawlerEntityLogged = false;
 function createCrawlerAI() {
     let previousOffset = 0;
     return extend(GroundAI, {
+        pathfind: function (target, stopAtTargetTile, avoid) {
+            if (target === Pathfinder.fieldCore) target = slagField;
+            if (arguments.length === 1) return this.super$pathfind(target);
+            if (arguments.length === 2) return this.super$pathfind(target, stopAtTargetTile);
+            return this.super$pathfind(target, stopAtTargetTile, avoid);
+        },
         updateMovement: function () {
             const unit = this.unit;
             if (!(unit instanceof CrawlUnit)) {
@@ -306,7 +346,11 @@ function createCrawlerAI() {
                 return;
             }
             unit.vel.rotate(-previousOffset);
-            this.super$updateMovement();
+            const tile = unit.tileOn();
+            const building = tile == null ? null : tile.build;
+            const crushing = building != null && building.isValid() && building.team !== unit.team &&
+                building.team !== Team.derelict && building.block.targetable;
+            this.pathfind(Pathfinder.fieldCore, !crushing);
             previousOffset = unit.vel.isZero(0.01) ? 0 : Mathf.sin(unit.crawlTime, 10, 75);
             unit.vel.rotate(previousOffset);
             this.super$faceTarget();
@@ -315,15 +359,39 @@ function createCrawlerAI() {
     });
 }
 
+function usesCrawlerAI(unit) {
+    const rules = Vars.state.rules;
+    return unit.team.isAI() || (!rules.pvp && unit.team !== rules.defaultTeam && unit.team !== Team.derelict);
+}
+
+function configureCrawlerController(type) {
+    const defaultController = type.controller;
+    type.aiController = createCrawlerAI;
+    type.controller = func(function (unit) {
+        if (usesCrawlerAI(unit)) return createCrawlerAI();
+        return defaultController.get(unit);
+    });
+}
+
 Events.on(ContentInitEvent, function () {
     const ironCrawler = Vars.content.getByName(ContentType.unit, "ironworld-iron-crawler");
     if (ironCrawler == null) {
         Log.err("[IronWorld] Could not find the Iron Crawler to configure its movement.");
     } else {
-        ironCrawler.aiController = createCrawlerAI;
+        configureCrawlerController(ironCrawler);
     }
-    ironCentipedeType.aiController = createCrawlerAI;
-    ironLeviathanType.aiController = createCrawlerAI;
+    configureCrawlerController(ironCentipedeType);
+    configureCrawlerController(ironLeviathanType);
+});
+
+Events.on(Packages.mindustry.game.EventType.SaveLoadEvent, function () {
+    if (Vars.net.client() || Vars.state.isEditor()) return;
+    Groups.unit.each(cons(function (unit) {
+        if ((unit.type.id === ironCrawlerType.id || unit.type.id === ironCentipedeType.id ||
+            unit.type.id === ironLeviathanType.id) && unit["controller()"]() instanceof CommandAI && usesCrawlerAI(unit)) {
+            unit.resetController();
+        }
+    }));
 });
 
 module.exports = {

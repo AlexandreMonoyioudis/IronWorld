@@ -15,7 +15,7 @@ ambientSound: none
 plans: [
     {
         unit: iron-crawler
-        time: 600
-        requirements: [Iron/10]
+        time: 3000
+        requirements: [Iron/50]
     }
 ]

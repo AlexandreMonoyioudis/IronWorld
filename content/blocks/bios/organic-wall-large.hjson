@@ -4,5 +4,5 @@ description: A larger weak, blurred iron barrier protecting the brood.
 size: 2
 health: 427
 category: defense
-requirements: ["Iron/24", "metal-cement/8"]
+requirements: ["Iron/24"]
 research: { parent: "organic-wall" }

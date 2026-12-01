@@ -20,6 +20,7 @@ function createInsect(name, legScale) {
                 return;
             }
             this.applyColor(unit);
+            Draw.color(Draw.getColor().mul(0.6, 0.6, 0.6, 1));
             try {
                 const pairs = this.legCount / 2;
                 const width = legRegion.width * legRegion.scl() * legScale;
