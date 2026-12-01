@@ -8,7 +8,7 @@ category: units
 hasPower: false
 plans: [
     { unit: "iron-mite", time: 600, requirements: ["Iron/15"] }
-    { unit: "iron-beetle", time: 1200, requirements: ["Iron/40", "metal-cement/10"] }
+    { unit: "iron-beetle", time: 1200, requirements: ["Iron/40"] }
 ]
-requirements: ["Iron/120", "Cobalt/60", "metal-cement/30"]
+requirements: ["Iron/120", "Cobalt/60"]
 research: { parent: "brood-core" }
