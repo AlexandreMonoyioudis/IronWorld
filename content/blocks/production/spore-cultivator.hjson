@@ -21,5 +21,11 @@ consumes: {
 }
 requirements: ["Iron/90", "Cobalt/50", "Permendur/20"]
 research: {
-    parent: air-splitter
+    parent: Vacuum-Induction-Melter
+    objectives: [
+        {
+            type: SectorComplete
+            preset: Strange-Signals
+        }
+    ]
 }

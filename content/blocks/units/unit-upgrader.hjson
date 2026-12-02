@@ -1,0 +1,30 @@
+type: Reconstructor
+name: Unit Upgrader
+description: Upgrades tier 1 units to tier 2.
+size: 4
+health: 400
+category: units
+constructTime: 1800
+consumes: {
+    power: 2
+    items: {
+        items: [
+            Cobalt/10
+            Permendur/10
+        ]
+    }
+}
+requirements: [
+    Iron/100
+    Cobalt/50
+    Permendur/60
+]
+research: {
+    parent: moon-skimmer-fabricator
+    objectives: [
+        {
+            type: SectorComplete
+            preset: Foothold
+        }
+    ]
+}

@@ -1,0 +1,49 @@
+type: ItemTurret
+name: Splatter
+description: Fires pressurized gravel at enemies. Requires oxygen while operating.
+
+size: 2
+health: 210
+range: 120
+reload: 35
+ammoPerShot: 1
+maxAmmo: 20
+hasLiquids: true
+liquidCapacity: 20
+shootSound: shoot
+inaccuracy: 5
+
+ammoTypes: {
+    gravel: {
+        type: BasicBulletType
+        speed: 6
+        damage: 38
+        lifetime: 23
+        width: 8
+        height: 10
+        frontColor: b5adaa
+        backColor: 837f7e
+        ammoMultiplier: 1
+    }
+}
+
+consumes: {
+    liquid: oxygen/0.06
+}
+
+requirements: [
+    Iron/50
+    Cobalt/30
+    Permendur/20
+]
+
+category: turret
+research: {
+    parent: coilgun
+}
+researchCost: [
+    Iron/300
+    Cobalt/200
+    Permendur/150
+    gravel/150
+]

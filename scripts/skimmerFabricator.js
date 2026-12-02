@@ -13,6 +13,8 @@ const Time = Packages.arc.util.Time;
 const Log = Packages.arc.util.Log;
 const Layer = Packages.mindustry.graphics.Layer;
 const UnitFactory = Packages.mindustry.world.blocks.units.UnitFactory;
+const Reconstructor = Packages.mindustry.world.blocks.units.Reconstructor;
+const Blocks = Packages.mindustry.content.Blocks;
 const Effect = Packages.mindustry.entities.Effect;
 
 Events.on(ContentInitEvent, function () {
@@ -21,9 +23,28 @@ Events.on(ContentInitEvent, function () {
         Log.err("[IronWorld] Could not find the Moon Skimmer Fabricator to add its print-head animation.");
         return;
     }
+    const upgrader = Vars.content.getByName(ContentType.block, "ironworld-unit-upgrader");
+    const skimmer = Vars.content.getByName(ContentType.unit, "ironworld-skimmer");
+    const scourer = Vars.content.getByName(ContentType.unit, "ironworld-scourer");
+    if (upgrader == null || skimmer == null || scourer == null) {
+        Log.err("[IronWorld] Could not configure the Unit Upgrader: missing block or Skimmer/Scourer.");
+    } else {
+        upgrader.addUpgrade(skimmer, scourer);
+        const vanillaUpgraders = [Blocks.additiveReconstructor, Blocks.tankRefabricator,
+            Blocks.shipRefabricator, Blocks.mechRefabricator];
+        for (let i = 0; i < vanillaUpgraders.length; i++) {
+            const source = vanillaUpgraders[i];
+            for (let j = 0; j < source.upgrades.size; j++) {
+                const pair = source.upgrades.get(j);
+                if (pair[0].minfo.mod == null && pair[1].minfo.mod == null) {
+                    upgrader.addUpgrade(pair[0], pair[1]);
+                }
+            }
+        }
+    }
 
     const laserColor = Color.valueOf("ffa836");
-    let missingTeamSpriteLogged = false;
+    const missingTeamSpriteLogged = {};
     const outlineCache = {};
 
     function traceIconOutline(pixmap) {
@@ -126,9 +147,20 @@ Events.on(ContentInitEvent, function () {
             } finally {
                 pixmap.dispose();
             }
+        } else if (mod == null) {
+            const atlasPixmap = Core.atlas.getPixmaps().get(icon.texture);
+            if (atlasPixmap != null && !atlasPixmap.isDisposed()) {
+                const pixmap = Core.atlas.getPixmap(icon);
+                const points = traceIconOutline(pixmap);
+                if (points != null) {
+                    outline = {icon: icon, points: points, width: pixmap.width, height: pixmap.height};
+                }
+            }
         }
         if (outline == null) {
-            Log.err("[IronWorld] Could not find a drawable source sprite for @; using a rectangular print path.", unit.name);
+            if (mod != null) {
+                Log.err("[IronWorld] Could not find a drawable source sprite for @; using a rectangular print path.", unit.name);
+            }
             outline = {
                 icon: icon, width: icon.width, height: icon.height,
                 points: [[0, 0], [icon.width, 0], [icon.width, icon.height], [0, icon.height], [0, 0]]
@@ -155,72 +187,103 @@ Events.on(ContentInitEvent, function () {
         Draw.reset();
     });
 
-    skimmerFabricator.buildType = function () {
-        return extend(UnitFactory.UnitFactoryBuild, skimmerFabricator, {
-            printWarm: 0,
-            updateTile: function () {
-                this.super$updateTile();
-                const printing = this.efficiency > 0 && this.currentPlan != -1 && this.payload == null;
-                this.printWarm = Mathf.lerpDelta(this.printWarm, printing ? 1 : 0, 0.05);
-                if (printing && this.printWarm > 0.5 && this.printingPass && this.nozzleX !== undefined && Mathf.chance(0.35 * Time.delta)) {
-                    nozzleSpark.at(this.nozzleX, this.nozzleY);
-                }
-            },
-            draw: function () {
-                const realPlan = this.currentPlan;
-                this.currentPlan = -1;
-                this.super$draw();
-                this.currentPlan = realPlan;
-
-                const teamRegion = Core.atlas.find(skimmerFabricator.name + "-team");
-                if (teamRegion.found()) {
-                    const progress = Mathf.clamp(this.fraction());
-                    if (progress > 0) {
-                        const visible = (31 + 34 * progress) / 96;
-                        const partial = new Packages.arc.graphics.g2d.TextureRegion(teamRegion);
-                        partial.setU2(teamRegion.u + (teamRegion.u2 - teamRegion.u) * visible);
-                        const width = teamRegion.width * teamRegion.scl();
-                        const height = teamRegion.height * teamRegion.scl();
-                        Draw.z(Layer.blockOver + 0.3);
-                        Draw.color(this.team.color);
-                        Draw.rect(partial, this.x - width * (1 - visible) / 2, this.y, width * visible, height);
-                        Draw.color();
+    function configurePrinter(block, upgrading) {
+        block.buildType = function () {
+            return extend(upgrading ? Reconstructor.ReconstructorBuild : UnitFactory.UnitFactoryBuild, block, {
+                printWarm: 0,
+                updateTile: function () {
+                    this.super$updateTile();
+                    const printing = this.efficiency > 0 && (upgrading
+                        ? this.constructing() && this.hasArrived()
+                        : this.currentPlan != -1 && this.payload == null);
+                    this.printWarm = Mathf.lerpDelta(this.printWarm, printing ? 1 : 0, 0.05);
+                    if (printing && this.printWarm > 0.5 && this.printingPass && this.nozzleX !== undefined && Mathf.chance(0.35 * Time.delta)) {
+                        nozzleSpark.at(this.nozzleX, this.nozzleY);
                     }
-                } else if (!missingTeamSpriteLogged) {
-                    Log.err("[IronWorld] Could not find the Moon Skimmer Fabricator team sprite.");
-                    missingTeamSpriteLogged = true;
-                }
+                },
+                draw: function () {
+                    const realPlan = upgrading ? -1 : this.currentPlan;
+                    const targetUnit = upgrading ? this.unit() : (realPlan != -1 ? this.unit() : null);
+                    const working = upgrading && targetUnit != null && this.constructing() && this.hasArrived();
+                    if (upgrading) {
+                        Draw.rect(block.region, this.x, this.y);
+                        let inputDrawn = false;
+                        for (let i = 0; i < 4; i++) {
+                            if (this.blends(i) && i != this.rotation) {
+                                Draw.rect(block.inRegion, this.x, this.y, i * 90 - 180);
+                                inputDrawn = true;
+                            }
+                        }
+                        if (!inputDrawn) Draw.rect(block.inRegion, this.x, this.y, this.rotdeg());
+                        Draw.rect(block.outRegion, this.x, this.y, this.rotdeg());
+                        if (working) {
+                            Draw.z(Layer.blockOver);
+                            Draw.alpha(1 - Mathf.clamp(this.fraction()));
+                            Draw.rect(this.payload.unit.type.fullIcon, this.x, this.y, this.payRotation - 90);
+                            Draw.reset();
+                        } else {
+                            this.drawPayload();
+                        }
+                        Draw.z(Layer.blockOver + 0.1);
+                        Draw.rect(block.topRegion, this.x, this.y);
+                    } else {
+                        this.currentPlan = -1;
+                        try {
+                            this.super$draw();
+                        } finally {
+                            this.currentPlan = realPlan;
+                        }
+                    }
 
-                if (realPlan != -1 && this.payload == null) {
-                    Draw.z(Layer.blockOver);
-                    Draw.alpha(this.fraction());
-                    Draw.rect(this.unit().fullIcon, this.x, this.y, this.rotdeg() - 90);
-                    Draw.reset();
-                }
+                    const teamRegion = Core.atlas.find(block.name + "-team");
+                    if (teamRegion.found()) {
+                        const progress = Mathf.clamp(this.fraction());
+                        if (progress > 0) {
+                            const visible = (31 + (teamRegion.width - 62) * progress) / teamRegion.width;
+                            const partial = new Packages.arc.graphics.g2d.TextureRegion(teamRegion);
+                            partial.setU2(teamRegion.u + (teamRegion.u2 - teamRegion.u) * visible);
+                            const width = teamRegion.width * teamRegion.scl();
+                            const height = teamRegion.height * teamRegion.scl();
+                            Draw.z(Layer.blockOver + 0.3);
+                            Draw.color(this.team.color);
+                            Draw.rect(partial, this.x - width * (1 - visible) / 2, this.y, width * visible, height);
+                            Draw.color();
+                        }
+                    } else if (!missingTeamSpriteLogged[block.name]) {
+                        Log.err("[IronWorld] Could not find the team sprite for @.", block.name);
+                        missingTeamSpriteLogged[block.name] = true;
+                    }
 
-                const warm = this.printWarm;
-                const rot = 0;
-                const sweepAngle = (rot - 90) * Mathf.degRad;
-                const beamAngle = rot * Mathf.degRad;
-                const sweepX = Math.cos(sweepAngle);
-                const sweepY = Math.sin(sweepAngle);
-                const beamX = Math.cos(beamAngle);
-                const beamYDir = Math.sin(beamAngle);
+                    if ((upgrading && working) || (!upgrading && realPlan != -1 && this.payload == null)) {
+                        Draw.z(Layer.blockOver);
+                        Draw.alpha(this.fraction());
+                        Draw.rect(targetUnit.fullIcon, this.x, this.y, this.rotdeg() - 90);
+                        Draw.reset();
+                    }
 
-                const unit = realPlan != -1 ? this.unit() : skimmerFabricator.plans.get(0).unit;
-                const icon = unit.fullIcon;
-                const width = icon.width * icon.scl();
-                const height = icon.height * icon.scl();
-                const unitAngle = (this.rotdeg() - 90) * Mathf.degRad;
-                const cos = Math.cos(unitAngle);
-                const sin = Math.sin(unitAngle);
-                const outline = getUnitOutline(unit);
-                const path = outline.points.map(function (point) {
-                    const x = (point[0] / outline.width - 0.5) * width;
-                    const y = (0.5 - point[1] / outline.height) * height;
-                    return [x * cos - y * sin, -(x * sin + y * cos)];
-                });
-                const halfW = Mathf.clamp(width / 2, 3, 8);
+                    const warm = this.printWarm;
+                    const rot = 0;
+                    const sweepAngle = (rot - 90) * Mathf.degRad;
+                    const beamAngle = rot * Mathf.degRad;
+                    const sweepX = Math.cos(sweepAngle);
+                    const sweepY = Math.sin(sweepAngle);
+                    const beamX = Math.cos(beamAngle);
+                    const beamYDir = Math.sin(beamAngle);
+
+                    const unit = targetUnit != null ? targetUnit : skimmerFabricator.plans.get(0).unit;
+                    const icon = unit.fullIcon;
+                    const width = icon.width * icon.scl();
+                    const height = icon.height * icon.scl();
+                    const unitAngle = (this.rotdeg() - 90) * Mathf.degRad;
+                    const cos = Math.cos(unitAngle);
+                    const sin = Math.sin(unitAngle);
+                    const outline = getUnitOutline(unit);
+                    const path = outline.points.map(function (point) {
+                        const x = (point[0] / outline.width - 0.5) * width;
+                        const y = (0.5 - point[1] / outline.height) * height;
+                        return [x * cos - y * sin, -(x * sin + y * cos)];
+                    });
+                const halfW = Mathf.clamp(width / 2, 3, upgrading ? 12 : 8);
                 const inner = halfW - 1.5;
                 const legs = 8;
                 for (let i = 0; i <= legs; i++) {
@@ -260,7 +323,7 @@ Events.on(ContentInitEvent, function () {
                 }
                 this.printingPass = printingPass;
 
-                const along = Mathf.lerp(-8.5, pathB - 1.6, warm);
+                const along = Mathf.lerp(upgrading ? -12.5 : -8.5, pathB - 1.6, warm);
                 const across = pathA * warm;
                 const beam = Core.atlas.find("ironworld-moon-skimmer-fabricator-beam");
                 const head = Core.atlas.find("ironworld-moon-skimmer-fabricator-head");
@@ -272,7 +335,7 @@ Events.on(ContentInitEvent, function () {
                 this.nozzleY = hy + sweepY * 1.6;
 
                 Draw.z(Layer.blockOver + 0.2);
-                Draw.rect(beam, bx, by, 19, 2.5, rot);
+                Draw.rect(beam, bx, by, upgrading ? 27 : 19, 2.5, rot);
                 Draw.rect(head, hx, hy, 3.5, 3.5, rot);
                 if (warm > 0.05 && this.printingPass) {
                     Draw.color(laserColor);
@@ -282,6 +345,9 @@ Events.on(ContentInitEvent, function () {
                 Draw.reset();
             }
         });
-    };
+        };
+    }
+    configurePrinter(skimmerFabricator, false);
+    if (upgrader != null && skimmer != null && scourer != null) configurePrinter(upgrader, true);
 });
 })();
