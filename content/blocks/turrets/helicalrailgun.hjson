@@ -6,6 +6,12 @@ size: 4
 health: 300
 range: 300
 reload: 100
+coolantMultiplier: 10
+coolant: {
+    type: ConsumeLiquid
+    liquid: stale-air
+    amount: 0.1
+}
 ammoPerShot: 10
 maxAmmo: 30
 shootSound: shootArtillery

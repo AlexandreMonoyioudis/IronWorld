@@ -5,6 +5,7 @@ gas: true
 flammability: 0
 explosiveness: 0
 temperature: 0.5
+heatCapacity: 0.5
 viscosity: 0.01
 coolant: false
 research: wind-air
