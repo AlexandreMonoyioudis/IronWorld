@@ -18,4 +18,10 @@ consumes: {
 requirements: ["Iron/80", "Cobalt/40", "Permendur/20"]
 research: {
     parent: wind-collector
+    objectives: [
+        {
+            type: SectorComplete
+            preset: Infested-Distillary
+        }
+    ]
 }

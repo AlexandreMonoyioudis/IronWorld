@@ -1,0 +1,55 @@
+type: LiquidTurret
+name: Air Sprayer
+description: Fires air or slag at enemies. Stale air also extinguishes fires.
+
+size: 2
+health: 210
+range: 120
+reload: 12
+liquidCapacity: 20
+inaccuracy: 1
+
+ammoTypes: {
+    # Gas projectiles need a long boil time to reach their targets.
+    slag: {
+        type: LiquidBulletType
+        liquid: slag
+        speed: 5
+        damage: 16
+        lifetime: 28
+        status: melting
+        statusDuration: 120
+        ammoMultiplier: 1
+    }
+    stale-air: {
+        type: LiquidBulletType
+        liquid: stale-air
+        speed: 5
+        damage: 6
+        lifetime: 28
+        boilTime: 1000000000
+        ammoMultiplier: 1
+    }
+}
+
+requirements: [
+    Iron/50
+    Cobalt/30
+    Permendur/20
+]
+
+category: turret
+research: {
+    parent: coilgundwa
+    objectives: [
+        {
+            type: SectorComplete
+            preset: Infested-Distillary
+        }
+    ]
+}
+researchCost: [
+    Iron/300
+    Cobalt/200
+    Permendur/150
+]
