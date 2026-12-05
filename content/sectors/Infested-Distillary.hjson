@@ -1,0 +1,17 @@
+planet: IronWorld
+sector: 16
+name: Infested Distillary
+captureWave: 10
+difficulty: 2
+research: {
+    parent: Choke-Hold
+    objectives: [
+        {
+            type: SectorComplete
+            preset: Strange-Signals
+        }
+    ]
+}
+rules: {
+    loadout: []
+}
