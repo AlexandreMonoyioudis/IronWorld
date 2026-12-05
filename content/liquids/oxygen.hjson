@@ -1,6 +1,6 @@
 name: Oxygen
 description: A reactive gas separated from air.
-color: a4d9e8
+color: 2979ff
 gas: true
 flammability: 0
 explosiveness: 0
