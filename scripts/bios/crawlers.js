@@ -33,11 +33,36 @@ const slagField = Pathfinder.fieldTypes.size;
 if (slagField >= Pathfinder.maxFields) throw new Error("[IronWorld] No flowfield slot available for slag pathfinding.");
 
 let slagTiles = null;
+let wallNearTiles = null;
+const crawlerWallMargin = 4;
+const crawlerWallCost = 40;
+const crawlerNearWallCost = 3;
 Events.on(Packages.mindustry.game.EventType.WorldLoadEvent, function () {
     const tiles = Vars.world.tiles;
     slagTiles = new java.util.concurrent.atomic.AtomicIntegerArray(tiles.width * tiles.height);
     for (let i = 0; i < slagTiles.length(); i++) {
         slagTiles.set(i, tiles.geti(i).floor() === Blocks.slag ? 1 : 0);
+    }
+
+    const w = tiles.width;
+    const h = tiles.height;
+    const horizontal = java.lang.reflect.Array.newInstance(java.lang.Boolean.TYPE, w * h);
+    for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+            if (!tiles.get(x, y).block().isStatic()) continue;
+            for (let dx = Math.max(0, x - crawlerWallMargin); dx <= Math.min(w - 1, x + crawlerWallMargin); dx++) {
+                horizontal[y * w + dx] = true;
+            }
+        }
+    }
+    wallNearTiles = java.lang.reflect.Array.newInstance(java.lang.Boolean.TYPE, w * h);
+    for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+            if (!horizontal[y * w + x]) continue;
+            for (let dy = Math.max(0, y - crawlerWallMargin); dy <= Math.min(h - 1, y + crawlerWallMargin); dy++) {
+                wallNearTiles[dy * w + x] = true;
+            }
+        }
     }
 });
 Events.on(Packages.mindustry.game.EventType.TileFloorChangeEvent, function (event) {
@@ -59,8 +84,12 @@ Pathfinder.fieldTypes.add(prov(function () {
             }));
         },
         getCost: function (packedTiles, pos) {
-            const cost = this.super$getCost(packedTiles, pos);
-            return tiles.get(pos) === 1 && cost >= 6000 ? cost - 6000 : cost;
+            let cost = this.super$getCost(packedTiles, pos);
+            if (tiles.get(pos) === 1 && cost >= 6000) cost -= 6000;
+            if (cost % 6000 === 6) return cost + crawlerWallCost - 6;
+            // Zigzag movement clips into walls, so tiles near them cost slightly more than open floor.
+            const near = wallNearTiles;
+            return near != null && near[pos] && cost < crawlerNearWallCost ? crawlerNearWallCost : cost;
         }
     });
 }));
@@ -321,6 +350,24 @@ Events.run(Trigger.update, function () {
         unit.drownTime = body.submersion;
         unit.lastDrownFloor = body.lavaFloor;
     });
+});
+
+// Flowfield targets only refresh on tile changes, so crawlers can keep following stale targets.
+const crawlerRetargetTicks = 180;
+let crawlerRetargetTimer = 0;
+Events.run(Trigger.update, function () {
+    if (Vars.net.client() || !Vars.state.isGame() || Vars.state.isPaused()) return;
+    crawlerRetargetTimer += Time.delta;
+    if (crawlerRetargetTimer < crawlerRetargetTicks) return;
+    crawlerRetargetTimer = 0;
+    let anchor = null;
+    Groups.unit.each(function (unit) {
+        if (anchor == null && usesCrawlerAI(unit) && (unit.type.id === ironCrawlerType.id ||
+            unit.type.id === ironCentipedeType.id || unit.type.id === ironLeviathanType.id)) {
+            anchor = unit.tileOn();
+        }
+    });
+    if (anchor != null) Vars.pathfinder.updateTile(anchor);
 });
 
 let invalidCrawlerEntityLogged = false;
