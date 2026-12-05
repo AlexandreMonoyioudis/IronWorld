@@ -1,6 +1,6 @@
 name: Stale Air
 description: The remaining gas after oxygen is separated from air.
-color: 9ba29f
+color: 725a86
 gas: true
 flammability: 0
 explosiveness: 0
