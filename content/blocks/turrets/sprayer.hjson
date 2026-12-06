@@ -1,5 +1,5 @@
 type: LiquidTurret
-name: Air Sprayer
+name: Sprayer
 description: Fires air or slag at enemies. Stale air also extinguishes fires.
 
 size: 2
@@ -40,7 +40,7 @@ requirements: [
 
 category: turret
 research: {
-    parent: coilgundwa
+    parent: coilgun
     objectives: [
         {
             type: SectorComplete
