@@ -1,6 +1,6 @@
 type: UnitFactory
-name: Moon Skimmer Fabricator
-description: Prints Skimmers.
+name: Unit Fabricator
+description: Fabricates units.
 
 size: 3
 health: 400
@@ -13,6 +13,14 @@ plans: [
         requirements: [
             Permendur/5
             Iron/15
+        ]
+    }
+    {
+        unit: pointer
+        time: 6000
+        requirements: [
+            Permendur/20
+            Cobalt/10
         ]
     }
 ]

@@ -48,3 +48,7 @@ weapons: [
         }
     }
 ]
+
+research: {
+    parent: skimmer
+}

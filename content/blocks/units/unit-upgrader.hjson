@@ -21,7 +21,7 @@ requirements: [
     Permendur/60
 ]
 research: {
-    parent: moon-skimmer-fabricator
+    parent: unit-fabricator
     objectives: [
         {
             type: SectorComplete
