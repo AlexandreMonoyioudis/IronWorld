@@ -4,7 +4,7 @@ require("bios/insects");
 require("bios/organicBlocks");
 require("sporeCultivator");
 require("windAirIcon");
-require("skimmerFabricator");
+require("unitFabricator");
 require("techTree");
 require("shieldWalls");
 require("pointer");

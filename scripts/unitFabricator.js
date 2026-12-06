@@ -18,11 +18,13 @@ const Blocks = Packages.mindustry.content.Blocks;
 const Effect = Packages.mindustry.entities.Effect;
 
 Events.on(ContentInitEvent, function () {
-    const skimmerFabricator = Vars.content.getByName(ContentType.block, "ironworld-moon-skimmer-fabricator");
-    if (skimmerFabricator == null) {
-        Log.err("[IronWorld] Could not find the Moon Skimmer Fabricator to add its print-head animation.");
+    const unitFabricator = Vars.content.getByName(ContentType.block, "ironworld-unit-fabricator");
+    if (unitFabricator == null) {
+        Log.err("[IronWorld] Could not find the unit Fabricator to add its print-head animation.");
         return;
     }
+
+    //AI bloat. Likely can be moved and made hjson
     const upgrader = Vars.content.getByName(ContentType.block, "ironworld-unit-upgrader");
     const skimmer = Vars.content.getByName(ContentType.unit, "ironworld-skimmer");
     const scourer = Vars.content.getByName(ContentType.unit, "ironworld-scourer");
@@ -270,7 +272,7 @@ Events.on(ContentInitEvent, function () {
                     const beamX = Math.cos(beamAngle);
                     const beamYDir = Math.sin(beamAngle);
 
-                    const unit = targetUnit != null ? targetUnit : skimmerFabricator.plans.get(0).unit;
+                    const unit = targetUnit != null ? targetUnit : unitFabricator.plans.get(0).unit;
                     const icon = unit.fullIcon;
                     const width = icon.width * icon.scl();
                     const height = icon.height * icon.scl();
@@ -325,8 +327,8 @@ Events.on(ContentInitEvent, function () {
 
                 const along = Mathf.lerp(upgrading ? -12.5 : -8.5, pathB - 1.6, warm);
                 const across = pathA * warm;
-                const beam = Core.atlas.find("ironworld-moon-skimmer-fabricator-beam");
-                const head = Core.atlas.find("ironworld-moon-skimmer-fabricator-head");
+                const beam = Core.atlas.find("ironworld-unit-fabricator-beam");
+                const head = Core.atlas.find("ironworld-unit-fabricator-head");
                 const bx = this.x + sweepX * along;
                 const by = this.y + sweepY * along;
                 const hx = bx + beamX * across;
@@ -347,7 +349,7 @@ Events.on(ContentInitEvent, function () {
         });
         };
     }
-    configurePrinter(skimmerFabricator, false);
+    configurePrinter(unitFabricator, false);
     if (upgrader != null && skimmer != null && scourer != null) configurePrinter(upgrader, true);
 });
 })();
