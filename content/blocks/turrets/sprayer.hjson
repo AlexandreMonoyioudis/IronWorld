@@ -8,7 +8,7 @@ range: 120
 reload: 5
 ammoPerShot: 0.1
 liquidCapacity: 10
-inaccuracy: 1
+inaccuracy: 3
 shootEffect: shootLiquid
 
 ammoTypes: {
