@@ -1,28 +1,48 @@
 type: ItemTurret
 name: Splatter
-description: Fires pressurized gravel at enemies. Requires oxygen while operating.
+description: Fires a spread of pressurized gravel at enemies. Requires oxygen to ignite.
 
 size: 2
 health: 210
 range: 120
 reload: 35
-ammoPerShot: 1
+ammoPerShot: 20
+consumeAmmoOnce: true
 maxAmmo: 20
 hasLiquids: true
-liquidCapacity: 20
+liquidCapacity: 1
 shootSound: shoot
-inaccuracy: 5
+inaccuracy: 12
+velocityRnd: 0.5
+extraVelocity: 0.1
+lifeRnd: 0.5
+extraLife: 0.1
+shoot: {
+    shots: 30
+}
 
 ammoTypes: {
     gravel: {
         type: BasicBulletType
-        speed: 6
-        damage: 38
-        lifetime: 23
-        width: 8
-        height: 10
+        speed: 12
+        damage: 20
+        lifetime: 12
+        width: 4
+        height: 6
+        sprite: ironworld-splatter-shard
+        backSprite: ironworld-splatter-shard-back
+        spin: 4
         frontColor: b5adaa
         backColor: 837f7e
+        hitColor: 837f7e
+        shootEffect: shootSmall
+        smokeEffect: shootSmallSmoke
+        hitEffect: hitSquaresColor
+        despawnEffect: hitSquaresColor
+        trailEffect: colorTrail
+        trailColor: 837f7e
+        trailChance: 0.1
+        trailParam: 1.5
         ammoMultiplier: 1
     }
 }
