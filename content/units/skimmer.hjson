@@ -3,7 +3,7 @@ name: Skimmer
 description: A boost-capable tank unit armed with a rotating coilgun.
 
 research: {
-    parent: moon-skimmer-fabricator
+    parent: unit-fabricator
 }
 
 tier: 1
