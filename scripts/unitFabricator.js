@@ -14,7 +14,6 @@ const Log = Packages.arc.util.Log;
 const Layer = Packages.mindustry.graphics.Layer;
 const UnitFactory = Packages.mindustry.world.blocks.units.UnitFactory;
 const Reconstructor = Packages.mindustry.world.blocks.units.Reconstructor;
-const Blocks = Packages.mindustry.content.Blocks;
 const Effect = Packages.mindustry.entities.Effect;
 
 Events.on(ContentInitEvent, function () {
@@ -24,25 +23,9 @@ Events.on(ContentInitEvent, function () {
         return;
     }
 
-    //AI bloat. Likely can be moved and made hjson
     const upgrader = Vars.content.getByName(ContentType.block, "ironworld-unit-upgrader");
-    const skimmer = Vars.content.getByName(ContentType.unit, "ironworld-skimmer");
-    const scourer = Vars.content.getByName(ContentType.unit, "ironworld-scourer");
-    if (upgrader == null || skimmer == null || scourer == null) {
-        Log.err("[IronWorld] Could not configure the Unit Upgrader: missing block or Skimmer/Scourer.");
-    } else {
-        upgrader.addUpgrade(skimmer, scourer);
-        const vanillaUpgraders = [Blocks.additiveReconstructor, Blocks.tankRefabricator,
-            Blocks.shipRefabricator, Blocks.mechRefabricator];
-        for (let i = 0; i < vanillaUpgraders.length; i++) {
-            const source = vanillaUpgraders[i];
-            for (let j = 0; j < source.upgrades.size; j++) {
-                const pair = source.upgrades.get(j);
-                if (pair[0].minfo.mod == null && pair[1].minfo.mod == null) {
-                    upgrader.addUpgrade(pair[0], pair[1]);
-                }
-            }
-        }
+    if (upgrader == null) {
+        Log.err("[IronWorld] Could not find the Unit Upgrader to add its print-head animation.");
     }
 
     const laserColor = Color.valueOf("ffa836");
@@ -350,6 +333,6 @@ Events.on(ContentInitEvent, function () {
         };
     }
     configurePrinter(unitFabricator, false);
-    if (upgrader != null && skimmer != null && scourer != null) configurePrinter(upgrader, true);
+    if (upgrader != null) configurePrinter(upgrader, true);
 });
 })();

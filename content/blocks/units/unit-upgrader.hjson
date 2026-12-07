@@ -5,6 +5,9 @@ size: 4
 health: 400
 category: units
 constructTime: 1800
+upgrades: [
+    [skimmer, scourer]
+]
 consumes: {
     power: 2
     liquid: stale-air/0.05
