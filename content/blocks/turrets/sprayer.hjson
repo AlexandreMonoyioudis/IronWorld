@@ -9,12 +9,14 @@ reload: 5
 ammoPerShot: 0.1
 liquidCapacity: 10
 inaccuracy: 1
+shootEffect: shootLiquid
 
 ammoTypes: {
     # Gas projectiles need a long boil time to reach their targets.
     slag: {
         type: LiquidBulletType
         liquid: slag
+        hitColor: ffa166
         speed: 5
         damage: 16
         lifetime: 28
@@ -25,6 +27,7 @@ ammoTypes: {
     stale-air: {
         type: LiquidBulletType
         liquid: stale-air
+        hitColor: 725a86
         speed: 5
         damage: 0
         lifetime: 28

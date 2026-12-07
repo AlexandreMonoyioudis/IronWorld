@@ -10,6 +10,13 @@ const Log = Packages.arc.util.Log;
 Events.on(ContentInitEvent, function () {
     const permendur = Vars.content.getByName(ContentType.item, "ironworld-Permendur");
     const slag = Vars.content.getByName(ContentType.liquid, "slag");
+    const ironWorld = Vars.content.getByName(ContentType.planet, "ironworld-IronWorld");
+    if (slag == null || ironWorld == null) {
+        Log.err("[IronWorld] Could not find vanilla Slag or IronWorld to update liquid visibility.");
+    } else if (!slag.shownPlanets.isEmpty()) {
+        slag.shownPlanets.add(ironWorld);
+    }
+
     if (permendur == null || slag == null) {
         Log.err("[IronWorld] Could not find Permendur or vanilla Slag to add the IronWorld tech-tree node.");
     } else if (permendur.techNode == null) {
