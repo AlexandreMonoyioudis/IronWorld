@@ -11,6 +11,7 @@ range: 0.1
 phaseRangeBoost: 0
 reload: 50
 healPercent: 2
+conductivePower: true
 
 consumes: {
     power: 2
