@@ -1,0 +1,30 @@
+type: PowerNode
+name: Large Electrical Node
+description: Connects power structures over longer ranges.
+size: 2
+health: 100
+laserRange: 10
+maxNodes: 20
+squareSprite: false
+laserColor2: "96ddda"
+
+category: power
+research: {
+    parent: electrical-node
+    objectives: [
+        {
+            type: Produce
+            content: metal-cement
+        }
+    ]
+}
+researchCost: [
+    Permendur/2000
+    Cobalt/500
+    metal-cement/1000
+]
+requirements: [
+    Permendur/20
+    Cobalt/10
+    metal-cement/10
+]

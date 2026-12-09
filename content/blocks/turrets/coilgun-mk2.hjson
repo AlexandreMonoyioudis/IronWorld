@@ -56,6 +56,12 @@ requirements: [
 category: turret
 research: {
     parent: coilgun
+    objectives: [
+        {
+            type: SectorComplete
+            preset: StrongPoint
+        }
+    ]
 }
 researchCost: [
     Iron/500

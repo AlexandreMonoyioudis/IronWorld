@@ -1,0 +1,16 @@
+planet: IronWorld
+sector: 27
+name: Strong Point
+difficulty: 4
+research: {
+    parent: StareDown
+    objectives: [
+        {
+            type: SectorComplete
+            preset: StareDown
+        }
+    ]
+}
+rules: {
+    loadout: []
+}
