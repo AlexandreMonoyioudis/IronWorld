@@ -1,5 +1,5 @@
 type: legs
-name: Pointer
+name: Point
 description: A crawling unit armed with a compact helical railgun.
 
 
@@ -8,7 +8,7 @@ health: 100
 speed: 0.55
 accel: 0.1
 drag: 0.1
-hitSize: 10
+hitSize: 20
 rotateSpeed: 1
 targetAir: false
 range: 200
@@ -25,7 +25,7 @@ shadowElevation: 0.2
 
 weapons: [
     {
-        name: pointer-railgun
+        name: point-railgun
         x: 0
         y: -2
         mirror: false
@@ -50,5 +50,7 @@ weapons: [
 ]
 
 research: {
-    parent: skimmer
+    parent: unit-fabricator
 }
+
+tier: 1

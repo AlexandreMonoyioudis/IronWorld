@@ -7,6 +7,7 @@ category: units
 constructTime: 1800
 upgrades: [
     [skimmer, scourer]
+    [point, poke]
 ]
 consumes: {
     power: 2

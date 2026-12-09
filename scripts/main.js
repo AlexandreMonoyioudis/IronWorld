@@ -7,6 +7,6 @@ require("windAirIcon");
 require("unitFabricator");
 require("techTree");
 require("shieldWalls");
-require("pointer");
+require("point");
 require("worldRules");
 require("impactObjectives");

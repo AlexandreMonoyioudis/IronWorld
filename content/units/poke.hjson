@@ -1,0 +1,56 @@
+type: legs
+name: Poke
+description: A crawling unit armed with a compact helical railgun.
+
+
+armor: 5
+health: 400
+speed: 0.55
+accel: 0.1
+drag: 0.1
+hitSize: 10
+rotateSpeed: 1
+targetAir: false
+range: 300
+stepSound: walkerStepTiny
+stepSoundVolume: 0.4
+
+legCount: 6
+legLength: 16
+legForwardScl: 2
+legMoveSpace: 2.2
+legBaseOffset: 2
+legSpeed: 0.5
+shadowElevation: 0.6
+
+weapons: [
+    {
+        name: point-railgun
+        x: 0
+        y: -2
+        mirror: false
+        rotate: false
+        reload: 200
+        cooldownTime: 350
+        recoil: 2
+        shootSound: shootArtillerySmall
+        bullet: {
+            type: BasicBulletType
+            speed: 15
+            damage: 150
+            lifetime: 15
+            width: 10
+            height: 40
+            hitSound: explosion
+            hitSoundVolume: 0.3
+            frontColor: 4c5878
+            backColor: 5b5858
+        }
+    }
+]
+
+research: {
+    parent: point
+}
+
+tier: 2

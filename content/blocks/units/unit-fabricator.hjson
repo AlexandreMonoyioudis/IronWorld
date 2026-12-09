@@ -16,7 +16,7 @@ plans: [
         ]
     }
     {
-        unit: pointer
+        unit: point
         time: 6000
         requirements: [
             Permendur/20
