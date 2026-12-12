@@ -7,6 +7,11 @@ const Log = Packages.arc.util.Log;
 const UnitType = Packages.mindustry.type.UnitType;
 const Weapon = Packages.mindustry.type.Weapon;
 const Bullet = Packages.mindustry.entities.bullet.BasicBulletType;
+const ArtilleryBullet = Packages.mindustry.entities.bullet.ArtilleryBulletType;
+const MissileBullet = Packages.mindustry.entities.bullet.MissileBulletType;
+const ShootAlternate = Packages.mindustry.entities.pattern.ShootAlternate;
+const StatusEffects = Packages.mindustry.content.StatusEffects;
+const Color = Packages.arc.graphics.Color;
 const LegsUnit = Packages.mindustry.gen.LegsUnit;
 const Sounds = Packages.mindustry.gen.Sounds;
 const Fx = Packages.mindustry.content.Fx;
@@ -149,18 +154,41 @@ function createAbomination(name, ranged) {
             weapon.x = 0;
             weapon.y = 1;
             weapon.shootY = 3;
+            if (ranged && (index === 2 || index === 4)) {
+                weapon.shoot = new ShootAlternate(index === 2 ? 2.5 : 3);
+            }
             // Per-unit offsets are applied during update, so shots must be immediate.
             weapon.shoot.firstShotDelay = 0;
             weapon.shoot.shotDelay = 0;
             weapon.shoot.shots = 1;
             weapon.reload = (ranged ? [35, 55, 22, 65, 12, 45, 28, 80] : [25, 40, 18, 38, 22, 30])[index];
             weapon.shootSound = Sounds.none;
-            weapon.bullet = new Bullet(ranged ? [5, 4, 6, 12, 6, 4, 7, 3.5][index] : 4,
-                ranged ? [26, 48, 14, 55, 9, 36, 20, 75][index] : [22, 38, 15, 42, 18, 28][index]);
+            const speed = ranged ? [5, 4, 6, 12, 6, 4, 7, 3.5][index] : 4;
+            const damage = ranged ? [26, 48, 14, 55, 9, 36, 20, 75][index] : [22, 38, 15, 42, 18, 28][index];
+            if (ranged && (index === 1 || index === 7)) {
+                weapon.bullet = new ArtilleryBullet(speed, damage);
+                weapon.bullet.splashDamage = damage;
+                weapon.bullet.splashDamageRadius = index === 1 ? 18 : 28;
+            } else if (ranged && index === 5) {
+                weapon.bullet = new MissileBullet(speed, damage);
+            } else {
+                weapon.bullet = new Bullet(speed, damage);
+            }
             weapon.bullet.lifetime = ranged ? [20, 25, 15, 12, 16, 25, 17, 30][index] : [3, 3, 3, 7, 3, 4][index];
+            if (ranged) {
+                weapon.bullet.frontColor = Color.valueOf("b0b0b0");
+                weapon.bullet.backColor = Color.valueOf("666666");
+                weapon.bullet.hitColor = weapon.bullet.backColor;
+            }
             if (ranged && index === 3) {
                 weapon.bullet.width = 3;
                 weapon.bullet.height = 15;
+                weapon.bullet.status = StatusEffects.melting;
+                weapon.bullet.statusDuration = 120;
+                weapon.bullet.backColor = Color.valueOf("d6655d");
+                weapon.bullet.hitColor = weapon.bullet.backColor;
+            } else if (ranged && index === 6) {
+                weapon.bullet.pierceArmor = true;
             }
             weapon.bullet.collidesAir = false;
             weapon.bullet.keepVelocity = false;
