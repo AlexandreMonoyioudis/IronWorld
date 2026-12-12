@@ -1,0 +1,15 @@
+type: legs
+name: Scrap Abomination
+description: A malformed melee insect with varying weapons and 50-200 health. Has a 10% chance to explode on death.
+research: { parent: "abomination-printer" }
+health: 100
+armor: 6
+speed: 0.85
+hitSize: 16
+rotateSpeed: 4
+targetAir: false
+legCount: 6
+legLength: 13
+legBaseOffset: 3
+legSpeed: 0.3
+legMoveSpace: 1.2

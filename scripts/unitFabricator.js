@@ -109,8 +109,12 @@ Events.on(ContentInitEvent, function () {
         return null;
     }
 
-    function getUnitOutline(unit) {
-        const icon = unit.fullIcon;
+    function getPrintIcon(unit) {
+        return unit.name == "ironworld-scrap-abomination" || unit.name == "ironworld-bolt-abomination"
+            ? unit.region : unit.fullIcon;
+    }
+
+    function getUnitOutline(unit, icon) {
         const cached = outlineCache[unit.name];
         if (cached && cached.icon.equals(icon)) return cached;
         const mod = unit.minfo.mod;
@@ -209,7 +213,7 @@ Events.on(ContentInitEvent, function () {
                         if (working) {
                             Draw.z(Layer.blockOver);
                             Draw.alpha(1 - Mathf.clamp(this.fraction()));
-                            Draw.rect(this.payload.unit.type.fullIcon, this.x, this.y, this.payRotation - 90);
+                            Draw.rect(getPrintIcon(this.payload.unit.type), this.x, this.y, this.payRotation - 90);
                             Draw.reset();
                         } else {
                             this.drawPayload();
@@ -247,7 +251,7 @@ Events.on(ContentInitEvent, function () {
                     if ((upgrading && working) || (!upgrading && realPlan != -1 && this.payload == null)) {
                         Draw.z(Layer.blockOver);
                         Draw.alpha(this.fraction());
-                        Draw.rect(targetUnit.fullIcon, this.x, this.y, this.rotdeg() - 90);
+                        Draw.rect(getPrintIcon(targetUnit), this.x, this.y, this.rotdeg() - 90);
                         Draw.reset();
                     }
 
@@ -260,14 +264,15 @@ Events.on(ContentInitEvent, function () {
                     const beamX = Math.cos(beamAngle);
                     const beamYDir = Math.sin(beamAngle);
 
-                    const unit = targetUnit != null ? targetUnit : unitFabricator.plans.get(0).unit;
-                    const icon = unit.fullIcon;
+                    const unit = targetUnit != null ? targetUnit :
+                        (upgrading ? unitFabricator : block).plans.get(0).unit;
+                    const icon = getPrintIcon(unit);
                     const width = icon.width * icon.scl();
                     const height = icon.height * icon.scl();
                     const unitAngle = (this.rotdeg() - 90) * Mathf.degRad;
                     const cos = Math.cos(unitAngle);
                     const sin = Math.sin(unitAngle);
-                    const outline = getUnitOutline(unit);
+                    const outline = getUnitOutline(unit, icon);
                     const beamWidth = upgrading ? 27 : 19;
                     const headSize = 3.5;
                     const nozzleOffset = 1.6;
@@ -347,5 +352,11 @@ Events.on(ContentInitEvent, function () {
     }
     configurePrinter(unitFabricator, false);
     if (upgrader != null) configurePrinter(upgrader, true);
+    const abominationPrinter = Vars.content.getByName(ContentType.block, "ironworld-abomination-printer");
+    if (abominationPrinter == null) {
+        Log.err("[IronWorld] Could not find the Abomination Printer to add its print-head animation.");
+    } else {
+        configurePrinter(abominationPrinter, false);
+    }
 });
 })();

@@ -1,6 +1,7 @@
 require("cageGuard");
 require("bios/crawlers");
 require("bios/insects");
+require("bios/abominations");
 require("bios/organicBlocks");
 require("sporeCultivator");
 require("windAirIcon");

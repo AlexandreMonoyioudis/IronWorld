@@ -1,0 +1,13 @@
+type: UnitFactory
+name: Abomination Printer
+description: Prints malformed melee and ranged Bios units from metal.
+size: 3
+health: 500
+category: units
+plans: [
+    { unit: "scrap-abomination", time: 900, requirements: ["Iron/40", "metal-cement/10"] }
+    { unit: "bolt-abomination", time: 1100, requirements: ["Iron/45", "Cobalt/20", "metal-cement/10"] }
+]
+consumes: { power: 2 }
+requirements: ["Iron/160", "Cobalt/80", "metal-cement/40"]
+research: { parent: "brood-chamber" }
