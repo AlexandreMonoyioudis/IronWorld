@@ -21,7 +21,7 @@ legForwardScl: 1
 legMoveSpace: 1.1
 legBaseOffset: 1
 legSpeed: 0.25
-shadowElevation: 0.2
+shadowElevation: 0.1
 
 weapons: [
     {
