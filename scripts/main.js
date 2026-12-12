@@ -9,5 +9,6 @@ require("techTree");
 require("shieldWalls");
 require("teamColourTint");
 require("point");
+require("unitShadows");
 require("worldRules");
 require("impactObjectives");

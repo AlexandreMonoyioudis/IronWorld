@@ -1,6 +1,6 @@
 type: tank
 name: Sweeper
-description: A moon skimmer armed with an overclocked coilgun.
+description: A moon skimmer armed with an overclocked Mk2 coilgun.
 
 research: {
     parent: scourer
@@ -24,7 +24,7 @@ tankMoveVolume: 0.2
 
 weapons: [
     {
-        name: coilgun
+        name: coilgun-mk2
         x: 10
         y: 0
         mirror: false
