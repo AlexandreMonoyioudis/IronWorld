@@ -16,7 +16,7 @@ stepSound: walkerStepTiny
 stepSoundVolume: 0.4
 
 legCount: 6
-legLength: 16
+legLength: 12
 legForwardScl: 2
 legMoveSpace: 2.2
 legBaseOffset: 2
@@ -25,7 +25,7 @@ shadowElevation: 0.6
 
 weapons: [
     {
-        name: point-railgun
+        name: poke-railgun
         x: 0
         y: -2
         mirror: false

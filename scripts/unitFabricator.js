@@ -119,7 +119,12 @@ Events.on(ContentInitEvent, function () {
             const name = String(unit.name);
             const prefix = String(mod.name) + "-";
             const spriteName = name.indexOf(prefix) == 0 ? name.substring(prefix.length) : name;
-            sprite = findSprite(mod.root.child("sprites"), spriteName + ".png");
+            const spriteDirectory = mod.root.child("sprites");
+            const fullSprite = Core.atlas.find(name + "-full");
+            if (fullSprite.found() && fullSprite.equals(icon)) {
+                sprite = findSprite(spriteDirectory, spriteName + "-full.png");
+            }
+            if (sprite == null) sprite = findSprite(spriteDirectory, spriteName + ".png");
         }
         let outline = null;
         if (sprite != null) {
@@ -263,10 +268,18 @@ Events.on(ContentInitEvent, function () {
                     const cos = Math.cos(unitAngle);
                     const sin = Math.sin(unitAngle);
                     const outline = getUnitOutline(unit);
+                    const beamWidth = upgrading ? 27 : 19;
+                    const headSize = 3.5;
+                    const nozzleOffset = 1.6;
+                    const maxAlong = upgrading ? 12.5 : 8.5;
+                    const maxAcross = (beamWidth - headSize) / 2;
                     const path = outline.points.map(function (point) {
                         const x = (point[0] / outline.width - 0.5) * width;
                         const y = (0.5 - point[1] / outline.height) * height;
-                        return [x * cos - y * sin, -(x * sin + y * cos)];
+                        return [
+                            Mathf.clamp(x * cos - y * sin, -maxAcross, maxAcross),
+                            Mathf.clamp(-(x * sin + y * cos), -maxAlong + nozzleOffset, maxAlong + nozzleOffset)
+                        ];
                     });
                 const halfW = Mathf.clamp(width / 2, 3, upgrading ? 12 : 8);
                 const inner = halfW - 1.5;
@@ -291,7 +304,7 @@ Events.on(ContentInitEvent, function () {
                     pathB = path[path.length - 1][1];
                     for (let i = 1; i < path.length; i++) {
                         let segment = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
-                        if (remaining <= segment) {
+                        if (segment > 0 && remaining <= segment) {
                             const f = remaining / segment;
                             pathA = Mathf.lerp(path[i - 1][0], path[i][0], f);
                             pathB = Mathf.lerp(path[i - 1][1], path[i][1], f);
@@ -308,7 +321,7 @@ Events.on(ContentInitEvent, function () {
                 }
                 this.printingPass = printingPass;
 
-                const along = Mathf.lerp(upgrading ? -12.5 : -8.5, pathB - 1.6, warm);
+                const along = Mathf.lerp(-maxAlong, pathB - nozzleOffset, warm);
                 const across = pathA * warm;
                 const beam = Core.atlas.find("ironworld-unit-fabricator-beam");
                 const head = Core.atlas.find("ironworld-unit-fabricator-head");
@@ -316,12 +329,12 @@ Events.on(ContentInitEvent, function () {
                 const by = this.y + sweepY * along;
                 const hx = bx + beamX * across;
                 const hy = by + beamYDir * across;
-                this.nozzleX = hx + sweepX * 1.6;
-                this.nozzleY = hy + sweepY * 1.6;
+                this.nozzleX = hx + sweepX * nozzleOffset;
+                this.nozzleY = hy + sweepY * nozzleOffset;
 
                 Draw.z(Layer.blockOver + 0.2);
-                Draw.rect(beam, bx, by, upgrading ? 27 : 19, 2.5, rot);
-                Draw.rect(head, hx, hy, 3.5, 3.5, rot);
+                Draw.rect(beam, bx, by, beamWidth, 2.5, rot);
+                Draw.rect(head, hx, hy, headSize, headSize, rot);
                 if (warm > 0.05 && this.printingPass) {
                     Draw.color(laserColor);
                     Draw.alpha(warm * (0.6 + Mathf.absin(Time.time, 4, 0.4)));
