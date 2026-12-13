@@ -56,6 +56,10 @@ research: {
             type: SectorComplete
             preset: Ridge
         }
+        {
+            type: SectorComplete
+            preset: Foothold
+        }
     ]
 }
 
