@@ -72,6 +72,12 @@ requirements: [
 category: turret
 research: {
     parent: coilgun-mk2
+    objectives: [
+        {
+            type: Produce
+            content: Black-Steel
+        }
+    ]
 }
 researchCost: [
     Iron/800
