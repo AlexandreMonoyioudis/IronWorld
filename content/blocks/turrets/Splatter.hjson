@@ -60,6 +60,16 @@ requirements: [
 category: turret
 research: {
     parent: coilgun
+    objectives: [
+        {
+            type: SectorComplete
+            preset: StrongPoint
+        }
+        {
+            type: SectorComplete
+            preset: Infested-Distillary
+        }
+    ]
 }
 researchCost: [
     Iron/300
