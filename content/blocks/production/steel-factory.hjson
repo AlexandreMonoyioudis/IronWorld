@@ -33,7 +33,7 @@ consumes: {
     ]
     liquids: [
         slag/0.1
-        wind-air/0.033333333
+        oxygen/0.033333333
     ]
 }
 
@@ -46,7 +46,7 @@ requirements: [
 
 category: crafting
 research: {
-    parent: Vacuum-Induction-Melter
+    parent: cement-press
     objectives: [
         {
             type: SectorComplete
