@@ -51,6 +51,12 @@ weapons: [
 
 research: {
     parent: unit-fabricator
+    objectives: [
+        {
+            type: SectorComplete
+            preset: Ridge
+        }
+    ]
 }
 
 tier: 1

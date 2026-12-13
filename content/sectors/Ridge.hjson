@@ -1,0 +1,18 @@
+planet: IronWorld
+sector: 4
+name: Ridge
+difficulty: 2
+captureWave: 6
+research: {
+    parent: Choke-Hold
+    objectives: [
+        {
+            type: SectorComplete
+            preset: StareDown
+        }
+    ]
+}
+rules: {
+    loadout: []
+    attackMode: false
+}
