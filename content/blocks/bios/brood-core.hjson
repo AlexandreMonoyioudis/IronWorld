@@ -9,4 +9,3 @@ unitType: brood-keeper
 category: effect
 squareSprite: false
 requirements: ["Iron/1600", "Cobalt/1000", "metal-cement/300"]
-research: { parent: "core-cage" }
