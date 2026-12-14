@@ -4,7 +4,7 @@ name: Ridge
 difficulty: 2
 captureWave: 6
 research: {
-    parent: Choke-Hold
+    parent: StareDown
     objectives: [
         {
             type: SectorComplete
