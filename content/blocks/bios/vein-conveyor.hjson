@@ -1,6 +1,5 @@
 type: Conveyor
 name: Vein Conveyor
-description: Transports items through a translucent living vein.
 category: distribution
 requirements: ["Iron/1"]
 research: { parent: "marrow-drill" }

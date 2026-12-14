@@ -1,6 +1,5 @@
 type: StackConveyor
 name: Industrial Conveyor
-description: Moves items. Load and unload at the ends.
 category: distribution
 
 //Stat

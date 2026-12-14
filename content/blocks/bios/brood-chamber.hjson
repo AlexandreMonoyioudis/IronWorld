@@ -1,6 +1,5 @@
 type: UnitFactory
 name: Brood Chamber
-description: Hatches mites and beetles from metal within an organic cocoon.
 size: 3
 squareSprite: false
 health: 450

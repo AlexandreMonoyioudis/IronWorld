@@ -1,5 +1,4 @@
 type: StaticWall
 name: Iron Wall
-description: Impassable terrain.
 variants: 3
 buildVisibility: hidden

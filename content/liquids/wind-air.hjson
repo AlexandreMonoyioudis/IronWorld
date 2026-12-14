@@ -1,5 +1,4 @@
 name: Air
-description: A gas found in the atmosphere.
 color: "ffffff"
 gas: true
 flammability: 3

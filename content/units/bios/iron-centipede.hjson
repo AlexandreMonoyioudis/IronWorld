@@ -1,6 +1,5 @@
 type: crawl
 name: Iron Centipede
-description: A massive relative of the Iron Crawler that rams enemy ground units and crushes structures.
 
 isEnemy: true
 health: 600

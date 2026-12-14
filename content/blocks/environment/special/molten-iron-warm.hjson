@@ -1,6 +1,5 @@
 type: Floor
 name: Warm Molten Iron
-description: Molten iron with enough geothermal heat to run a thermal generator at half efficiency.
 
 variants: 0
 emitLight: true

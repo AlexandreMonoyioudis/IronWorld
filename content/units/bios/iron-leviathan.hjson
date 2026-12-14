@@ -1,6 +1,5 @@
 type: crawl
 name: Iron Leviathan
-description: A colossal armored centipede that rams through ground forces and fortifications.
 isEnemy: true
 health: 12000
 armor: 18

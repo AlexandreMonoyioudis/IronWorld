@@ -1,6 +1,5 @@
 type: UnitFactory
 name: Abomination Printer
-description: Prints malformed melee and ranged Bios units from metal.
 size: 3
 health: 500
 category: units

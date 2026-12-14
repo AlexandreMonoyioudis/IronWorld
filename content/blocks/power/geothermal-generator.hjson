@@ -1,6 +1,5 @@
 type: ThermalGenerator
 name: Geothermal Generator
-description: Produces more power per heat source compared to the smaller variant.
 
 size: 2
 health: 400

@@ -1,6 +1,5 @@
 type: Conveyor
 name: Iron Conveyor
-description: "Transports items forward."
 category: distribution
 
 //Stat

@@ -1,6 +1,5 @@
 type: UnitFactory
 name: Crawler Cocoon
-description: Grows Iron Crawlers from iron, concealed within an organic shell.
 category: units
 requirements: ["Iron/80", "metal-cement/20"]
 research: { parent: "vein-conveyor" }

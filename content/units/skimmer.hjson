@@ -1,6 +1,5 @@
 type: tank
 name: Skimmer
-description: A boost-capable tank unit armed with a rotating coilgun.
 
 research: {
     parent: unit-fabricator

@@ -1,6 +1,5 @@
 type: MendProjector
 name: reinforced-alloy-shield-wall
-description: Uses air to mend itself. Requires 5 :ironworld-wind-air: Air per mend pulse; Air is consumed only when it repairs itself.
 
 
 size: 3

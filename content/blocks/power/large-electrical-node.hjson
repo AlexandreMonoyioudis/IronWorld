@@ -1,6 +1,5 @@
 type: PowerNode
 name: Large Electrical Node
-description: Connects power structures over longer ranges.
 size: 2
 health: 100
 laserRange: 10

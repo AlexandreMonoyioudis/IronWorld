@@ -1,6 +1,5 @@
 type: legs
 name: Bolt Abomination
-description: A malformed ranged insect with varied weapons, sometimes two guns, and 50-200 health. Has a 10% chance to explode on death.
 research: { parent: "scrap-abomination" }
 health: 100
 armor: 4

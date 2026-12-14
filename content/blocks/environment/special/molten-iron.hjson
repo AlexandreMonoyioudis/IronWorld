@@ -1,6 +1,5 @@
 type: Floor
 name: Molten Iron
-description: A pool of molten iron that provides intense geothermal heat.
 
 variants: 0
 emitLight: true

@@ -1,6 +1,5 @@
 type: ItemTurret
 name: Coilgun-Mk3
-description: Fires electromagnetic slugs, including armor-piercing Black-Steel rounds. Three stage coilgun.
 
 size: 3
 health: 320

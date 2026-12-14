@@ -1,5 +1,4 @@
 name: "Core: «Cage»"
-description: "Core of the base. Once destroyed, the sector is lost."
 type: CoreBlock
 alwaysUnlocked: true
 buildVisibility: editorOnly

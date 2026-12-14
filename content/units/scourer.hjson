@@ -1,6 +1,5 @@
 type: tank
 name: Scourer
-description: A moon skimmer armed with three small coilguns.
 
 research: {
     parent: skimmer

@@ -1,6 +1,5 @@
 type: ItemBridge
 name: Metal Bridge
-description: Transfers items across gaps to a linked bridge conveyor.
 
 health: 50
 size: 1

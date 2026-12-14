@@ -1,6 +1,5 @@
 type: legs
 name: Iron Mite
-description: A small, quick brood insect that bites ground targets at close range.
 research: { parent: "brood-chamber" }
 health: 10
 armor: 1

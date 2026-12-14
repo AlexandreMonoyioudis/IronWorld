@@ -1,6 +1,5 @@
 type: GenericCrafter
 name: Iron Melter
-description: Melts Iron into Slag.
 
 size: 2
 health: 250

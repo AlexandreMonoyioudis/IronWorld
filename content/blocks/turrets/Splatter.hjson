@@ -1,6 +1,5 @@
 type: ItemTurret
 name: Splatter
-description: Fires a spread of pressurized gravel at enemies. Requires oxygen to ignite.
 
 size: 2
 health: 210

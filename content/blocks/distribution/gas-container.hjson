@@ -1,6 +1,5 @@
 type: LiquidRouter
 name: Gas Container
-description: Stores and distributes gases and other liquids.
 
 size: 2
 health: 200

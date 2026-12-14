@@ -1,6 +1,5 @@
 type: PowerTurret
 name: Debug Gun
-description: I have debug power mwah ha hah ha.
 
 size: 1
 health: 120

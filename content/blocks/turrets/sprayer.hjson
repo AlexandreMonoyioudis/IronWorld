@@ -1,6 +1,5 @@
 type: LiquidTurret
 name: Sprayer
-description: Fires air or slag at enemies. Stale air also extinguishes fires.
 
 size: 2
 health: 210

@@ -1,6 +1,5 @@
 type: AttributeCrafter
 name: Geothermal Spore Cultivator
-description: Duplicates spore pods using gravel and oxygen. Requires hot ground; production scales with the heat beneath it.
 size: 2
 health: 280
 category: crafting

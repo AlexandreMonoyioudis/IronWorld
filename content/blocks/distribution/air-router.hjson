@@ -1,6 +1,5 @@
 type: LiquidRouter
 name: Air Router
-description: Distributes liquids to adjacent blocks at high pressure.
 
 health: 120
 size: 1

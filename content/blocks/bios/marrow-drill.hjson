@@ -1,6 +1,5 @@
 type: Drill
 name: Marrow Drill
-description: A living organ that extracts surface ores.
 category: production
 requirements: ["Iron/40"]
 research: { parent: "brood-core" }

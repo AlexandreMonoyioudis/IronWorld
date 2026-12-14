@@ -1,6 +1,5 @@
 type: ItemTurret
 name: Coilgun-Mk2
-description: Fires a slow electromagnetic slug at enemies. Two stage coilgun.
 
 size: 2
 health: 200

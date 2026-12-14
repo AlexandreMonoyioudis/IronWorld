@@ -1,6 +1,5 @@
 type: Wall
 name: Large Organic Metal Wall
-description: A larger weak, blurred iron barrier protecting the brood.
 size: 2
 health: 427
 category: defense

@@ -1,6 +1,5 @@
 type: GenericCrafter
 name: Air Splitter
-description: Separates air into oxygen and stale air. Both outputs must have room.
 size: 2
 health: 260
 category: crafting

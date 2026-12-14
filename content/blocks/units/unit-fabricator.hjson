@@ -1,6 +1,5 @@
 type: UnitFactory
 name: Unit Fabricator
-description: Fabricates units.
 
 size: 3
 health: 400

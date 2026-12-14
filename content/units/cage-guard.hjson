@@ -1,6 +1,5 @@
 type: legs
 name: Cage Guard
-description: A four-legged core guard armed with twin coilguns.
 
 health: 125
 armor: 5

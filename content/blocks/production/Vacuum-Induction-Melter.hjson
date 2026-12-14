@@ -1,6 +1,5 @@
 type: GenericCrafter
 name: "Vacuum Induction Melter"
-description: "Melts iron and cobalt into permendur alloy."
 
 size: 2
 health: 210
