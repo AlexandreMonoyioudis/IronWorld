@@ -16,6 +16,10 @@ research: {
             type: Produce
             content: metal-cement
         }
+        {
+            type: SectorComplete
+            preset: Foothold
+        }
     ]
 }
 researchCost: [
