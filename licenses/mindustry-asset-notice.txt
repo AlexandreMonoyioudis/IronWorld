@@ -1,0 +1,16 @@
+Mindustry asset attribution
+
+Source repository: https://github.com/Anuken/Mindustry
+Source revision: 19a0f40d44514f4802a8b79770456e7e32e34da0
+Upstream license: GNU General Public License, version 3. See mindustry-gpl-3.0.txt.
+
+The following IronWorld sprites are adapted from Mindustry sprites and modified for this mod:
+
+- sprites/items/biospore.png is based on core/assets-raw/sprites/items/item-spore-pod.png, with a slight blue hue shift.
+- sprites/blocks/power/electrical-node.png and large-electrical-node.png are retextures of core/assets-raw/sprites/blocks/power/power-node.png and power-node-large.png.
+- sprites/blocks/power/electrical-battery.png and electrical-battery-top.png are retextures of core/assets-raw/sprites/blocks/power/battery.png and battery-top.png.
+- All sprites under sprites/blocks/distribution/ (including the Iron and Industrial Conveyor sprites) are retextures or adaptations of corresponding vanilla distribution sprites in core/assets-raw/sprites/blocks/distribution/.
+- sprites/blocks/production/Vacuum-Induction-Melter.png and Vacuum-Induction-Melter-top.png are retextures of core/assets-raw/sprites/blocks/production/silicon-smelter.png and silicon-smelter-top.png.
+- sprites/blocks/drills/kinetic-drill.png, kinetic-drill-top.png, and kinetic-drill-rotator.png are scaled/adapted from Mindustry drill artwork in core/assets-raw/sprites/blocks/drills/.
+
+These are modified versions of the cited upstream artwork. The included GPL-3.0 license applies to these adapted assets.

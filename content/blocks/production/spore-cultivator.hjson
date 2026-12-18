@@ -13,7 +13,7 @@ maxBoost: 1
 minEfficiency: 0.001
 scaleLiquidConsumption: true
 craftTime: 120
-outputItem: spore-pod/2
+outputItem: biospore/2
 consumes: {
     items: ["spore-pod/1", "gravel/2"]
     liquid: oxygen/0.05
