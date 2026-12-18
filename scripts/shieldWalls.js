@@ -6,6 +6,9 @@ const Vars = Packages.mindustry.Vars;
 const Log = Packages.arc.util.Log;
 const Mathf = Packages.arc.math.Mathf;
 const Fx = Packages.mindustry.content.Fx;
+const Seq = Packages.arc.struct.Seq;
+const Consume = Packages.mindustry.world.consumers.Consume;
+const ConsumeLiquid = Packages.mindustry.world.consumers.ConsumeLiquid;
 const MendProjector = Packages.mindustry.world.blocks.defense.MendProjector;
 
 Events.on(ContentInitEvent, function () {
@@ -20,6 +23,16 @@ Events.on(ContentInitEvent, function () {
     const windAirPerMend = 5;
     function configureShieldWall(block) {
         block.liquidFilter[windAir.id] = true;
+        const airConsumer = extend(ConsumeLiquid, windAir, windAirPerMend, {
+            efficiency: function (build) {
+                return build.liquids.get(windAir) >= windAirPerMend ? 1 : 0;
+            }
+        });
+        airConsumer.update = false;
+        block.consumers = Seq.with(block.consumers).add(airConsumer).toArray(Consume);
+        block.nonOptionalConsumers = Seq.with(block.nonOptionalConsumers).add(airConsumer).toArray(Consume);
+        block.hasConsumers = true;
+
         block.buildType = function () {
             return extend(MendProjector.MendBuild, block, {
                 updateTile: function () {
