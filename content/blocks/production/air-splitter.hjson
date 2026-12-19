@@ -4,12 +4,24 @@ size: 2
 health: 260
 category: crafting
 rotate: true
+rotateDraw: false
 hasLiquids: true
 liquidCapacity: 30
 craftTime: 60
 dumpExtraLiquid: false
 liquidOutputDirections: [0, 2]
 outputLiquids: ["oxygen/0.02", "stale-air/0.08"]
+drawer: {
+    type: DrawMulti
+    drawers: [
+        {
+            type: DrawDefault
+        }
+        {
+            type: DrawLiquidOutputs
+        }
+    ]
+}
 consumes: {
     power: 1
     liquid: wind-air/0.1
