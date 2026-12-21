@@ -71,8 +71,7 @@ research: {
     ]
 }
 researchCost: [
-    Iron/300
-    Cobalt/200
-    Permendur/150
-    gravel/150
+    Iron/3000
+    Cobalt/2000
+    Permendur/1500
 ]
