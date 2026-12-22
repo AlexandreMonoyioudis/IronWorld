@@ -1,5 +1,6 @@
 name: "gravel"
 color: "837F7E"
+buildable: false
 hardness: 0
 flammability: 0
 explosiveness: 0
