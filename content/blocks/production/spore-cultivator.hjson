@@ -12,10 +12,10 @@ boostScale: 0.25
 maxBoost: 1
 minEfficiency: 0.001
 scaleLiquidConsumption: true
-craftTime: 120
+craftTime: 60
 outputItem: biospore/2
 consumes: {
-    items: ["spore-pod/1", "gravel/2"]
+    items: ["biospore/1", "gravel/2"]
     liquid: oxygen/0.05
 }
 requirements: ["Iron/90", "Cobalt/50", "Permendur/20"]
