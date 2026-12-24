@@ -5,7 +5,7 @@ health: 100
 laserRange: 10
 maxNodes: 20
 squareSprite: false
-laserColor2: "96ddda"
+laserColor2: "cc5555"
 
 category: power
 research: {
