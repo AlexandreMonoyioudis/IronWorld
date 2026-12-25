@@ -2,6 +2,7 @@ planet: IronWorld
 sector: 27
 name: Strong Point
 difficulty: 4
+opponent: Crux: TAI
 research: {
     parent: StareDown
     objectives: [

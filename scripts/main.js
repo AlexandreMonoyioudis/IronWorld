@@ -13,3 +13,4 @@ require("point");
 require("unitShadows");
 require("worldRules");
 require("impactObjectives");
+require("sectorOpponent");

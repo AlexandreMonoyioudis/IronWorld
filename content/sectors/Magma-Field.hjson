@@ -3,6 +3,7 @@ sector: 6
 name: Magma Field
 captureWave: 5
 difficulty: 2
+opponent: Bios
 research: {
     parent: Creeping-Caverns
     objectives: [

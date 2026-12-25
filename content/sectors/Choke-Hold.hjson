@@ -3,6 +3,7 @@ sector: 13
 name: Choke Hold
 captureWave: 16
 difficulty: 1
+opponent: Austintine (Absent)
 research: {
     parent: Iron-Mounds
     objectives: [

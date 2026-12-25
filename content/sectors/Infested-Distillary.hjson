@@ -1,6 +1,7 @@
 planet: IronWorld
 sector: 16
 name: Infested Distillary
+opponent: Austintine & Aros
 captureWave: 10
 difficulty: 2
 research: {

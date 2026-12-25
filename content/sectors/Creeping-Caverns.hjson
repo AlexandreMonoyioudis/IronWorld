@@ -3,6 +3,7 @@ sector: 23
 name: Creeping Caverns
 captureWave: 10
 difficulty: 2
+opponent: Bios
 research: {
     parent: Strange-Signals
     objectives: [

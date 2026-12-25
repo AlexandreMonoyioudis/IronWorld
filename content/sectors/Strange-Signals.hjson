@@ -3,6 +3,7 @@ sector: 15
 name: Strange Signals
 captureWave: 3
 difficulty: 2
+opponent: ???
 research: {
     parent: Choke-Hold
     objectives: [

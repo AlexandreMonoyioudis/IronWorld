@@ -3,6 +3,7 @@ sector: 14
 name: Foothold
 captureWave: 20
 difficulty: 2
+opponent: Crux: Silvia
 research: {
     parent: StareDown
     objectives: [
