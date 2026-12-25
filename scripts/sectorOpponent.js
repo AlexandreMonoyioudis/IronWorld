@@ -9,22 +9,31 @@
     const Vars = Packages.mindustry.Vars;
     const Log = Packages.arc.util.Log;
 
+    function sectorNameKey(name) {
+        const key = String(name).toLowerCase();
+        return key.indexOf("ironworld-") === 0 ? key.substring("ironworld-".length) : key;
+    }
+
     function loadOpponents() {
         const mod = Vars.mods.getMod("ironworld");
         if (mod == null) {
             Log.err("[IronWorld] Could not find mod files for sector opponent labels.");
-            return {};
+            return {byId: {}, byName: {}};
         }
 
         const files = mod.root.child("content/sectors").list();
-        const opponents = {};
+        const opponents = {byId: {}, byName: {}};
         for (let i = 0; i < files.length; i++) {
             const file = files[i];
             if (!file.extension().equals("hjson")) continue;
 
-            const opponent = Jval.read(file.readString()).getString("opponent", null);
+            const data = Jval.read(file.readString());
+            const opponent = data.getString("opponent", null);
             if (opponent != null && opponent.trim().length > 0) {
-                opponents[file.nameWithoutExtension()] = opponent.trim();
+                const value = opponent.trim();
+                const sectorId = data.getInt("sector", -1);
+                if (sectorId >= 0) opponents.byId[sectorId] = value;
+                opponents.byName[sectorNameKey(file.nameWithoutExtension())] = value;
             }
         }
         return opponents;
@@ -32,6 +41,7 @@
 
     Events.on(ClientLoadEvent, function () {
         const opponents = loadOpponents();
+        const presetOpponentCache = {};
         let previousSectorKey = null;
         let threatLabel = null;
         let originalThreatText = null;
@@ -53,9 +63,21 @@
             if (sector.preset.locked() && sector.preset.techNode != null) return;
 
             const presetName = sector.preset.name;
-            const separator = presetName.indexOf("-");
-            const sectorName = separator < 0 ? presetName : presetName.substring(separator + 1);
-            const opponent = opponents[sectorName] || Team.crux.localized();
+            let opponent = presetOpponentCache[presetName];
+            if (opponent == null) {
+                const sourceFile = sector.preset.minfo.sourceFile;
+                if (sourceFile != null) {
+                    const configuredOpponent = Jval.read(sourceFile.readString()).getString("opponent", null);
+                    if (configuredOpponent != null && configuredOpponent.trim().length > 0) {
+                        opponent = configuredOpponent.trim();
+                        presetOpponentCache[presetName] = opponent;
+                    }
+                }
+            }
+            opponent = opponent ||
+                opponents.byId[sector.id] ||
+                opponents.byName[sectorNameKey(presetName)] ||
+                Team.crux.localized();
             const opponentText = Core.bundle.format("sector.opponent", opponent);
             const cells = table.getCells();
             if (cells.size <= 2) return;
