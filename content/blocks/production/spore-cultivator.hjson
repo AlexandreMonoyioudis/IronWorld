@@ -8,12 +8,26 @@ itemCapacity: 20
 liquidCapacity: 20
 attribute: heat
 baseEfficiency: 0
-boostScale: 0.25
+boostScale: 0.50
 maxBoost: 1
 minEfficiency: 0.001
 scaleLiquidConsumption: true
 craftTime: 60
 outputItem: biospore/2
+
+drawer: {
+    type: DrawMulti
+    drawers: [
+        {
+            type: DrawRegion
+            suffix: "-bottom2"
+        }
+        {
+            type: DrawDefault
+        }
+    ]
+}
+
 consumes: {
     items: ["biospore/1", "gravel/2"]
     liquid: oxygen/0.05

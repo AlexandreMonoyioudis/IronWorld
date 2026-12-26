@@ -1,0 +1,62 @@
+type: GenericCrafter
+name: Spore Solidifier
+size: 4
+health: 500
+itemCapacity: 30
+liquidCapacity: 30
+hasLiquids: true
+craftTime: 300
+squareSprite: false
+outputItem: biospore/1
+craftEffect: {
+    type: WaveEffect
+    colorFrom: b65cff
+    colorTo: f5b3ff
+    lightColor: b65cff
+    sizeFrom: 8
+    sizeTo: 48
+    strokeFrom: 3
+    strokeTo: 0
+    lifetime: 30
+}
+
+drawer: {
+    type: DrawMulti
+    drawers: [
+        {
+            type: DrawRegion
+            suffix: "-bottom"
+        }
+        {
+            type: DrawDefault
+        }
+        {
+            type: DrawGlowRegion
+            suffix: "-top"
+            color: f48b74
+            alpha: 1
+        }
+    ]
+}
+
+consumes: {
+    power: 16.666667
+    items: [
+        gravel/20
+    ]
+    liquids: [
+        oxygen/0.166666667
+        stale-air/0.333333333
+    ]
+}
+
+requirements: [
+    Iron/120
+    Cobalt/80
+    Permendur/60
+]
+
+category: crafting
+research: {
+    parent: spore-cultivator
+}

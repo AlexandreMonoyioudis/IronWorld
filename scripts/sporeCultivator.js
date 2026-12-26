@@ -20,7 +20,7 @@ Events.on(ContentInitEvent, function () {
     const biospore = Vars.content.getByName(ContentType.item, "ironworld-biospore");
     if (biospore == null) Log.err("[IronWorld] Could not find Biospores for the Geothermal Spore Cultivator.");
     if (!Vars.headless) {
-        const bottom = Core.atlas.find(cultivator.name + "-bottom");
+        const bottom = Core.atlas.find(cultivator.name + "-bottom1");
         if (!bottom.found()) {
             Log.err("[IronWorld] Could not find the Geothermal Spore Cultivator bottom sprite.");
         } else {
@@ -37,8 +37,12 @@ Events.on(ContentInitEvent, function () {
                     const y = build.y + Math.cos(phase) * 0.15 * activity;
                     const previousZ = Draw.z();
                     Draw.z(Layer.blockUnder);
-                    Draw.rect(bottom, x, y, width, height, pulse * 3.5 * activity);
+                    if (activity > 0.001) {
+                        Draw.alpha(activity);
+                        Draw.rect(bottom, x, y, width, height, pulse * 3.5 * activity);
+                    }
                     Draw.z(previousZ);
+                    Draw.reset();
                     original.draw(build);
                     Draw.reset();
                 },
