@@ -39,9 +39,42 @@
         return opponents;
     }
 
+    function getOpponent(preset, opponents, cache) {
+        const presetName = preset.name;
+        if (cache[presetName] != null) return cache[presetName];
+
+        const sourceFile = preset.minfo.sourceFile;
+        if (sourceFile != null) {
+            const configuredOpponent = Jval.read(sourceFile.readString()).getString("opponent", null);
+            if (configuredOpponent != null && configuredOpponent.trim().length > 0) {
+                cache[presetName] = configuredOpponent.trim();
+                return cache[presetName];
+            }
+        }
+
+        const opponent = opponents.byId[preset.sector.id] ||
+            opponents.byName[sectorNameKey(presetName)] ||
+            Team.crux.localized();
+        cache[presetName] = opponent;
+        return opponent;
+    }
+
     Events.on(ClientLoadEvent, function () {
         const opponents = loadOpponents();
         const presetOpponentCache = {};
+
+        const presets = Vars.content.sectors();
+        for (let i = 0; i < presets.size; i++) {
+            const preset = presets.get(i);
+            if (preset.planet == null || preset.planet.name !== "ironworld-IronWorld") continue;
+
+            const opponentText = Core.bundle.format("sector.opponent", getOpponent(preset, opponents, presetOpponentCache));
+            const description = preset.description == null ? "" : String(preset.description);
+            if (description.indexOf(opponentText) === -1) {
+                preset.description = description.length > 0 ? description + "\n\n" + opponentText : opponentText;
+            }
+        }
+
         let previousSectorKey = null;
         let threatLabel = null;
         let originalThreatText = null;
@@ -62,22 +95,7 @@
             if (sector == null || sector.preset == null || sector.planet.name !== "ironworld-IronWorld" || sector.hasBase()) return;
             if (sector.preset.locked() && sector.preset.techNode != null) return;
 
-            const presetName = sector.preset.name;
-            let opponent = presetOpponentCache[presetName];
-            if (opponent == null) {
-                const sourceFile = sector.preset.minfo.sourceFile;
-                if (sourceFile != null) {
-                    const configuredOpponent = Jval.read(sourceFile.readString()).getString("opponent", null);
-                    if (configuredOpponent != null && configuredOpponent.trim().length > 0) {
-                        opponent = configuredOpponent.trim();
-                        presetOpponentCache[presetName] = opponent;
-                    }
-                }
-            }
-            opponent = opponent ||
-                opponents.byId[sector.id] ||
-                opponents.byName[sectorNameKey(presetName)] ||
-                Team.crux.localized();
+            const opponent = getOpponent(sector.preset, opponents, presetOpponentCache);
             const opponentText = Core.bundle.format("sector.opponent", opponent);
             const cells = table.getCells();
             if (cells.size <= 2) return;
