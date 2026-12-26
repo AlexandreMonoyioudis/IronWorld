@@ -10,6 +10,10 @@ research: {
             type: SectorComplete
             preset: StareDown
         }
+        {
+            type: SectorComplete
+            preset: Ridge
+        }
     ]
 }
 rules: {
