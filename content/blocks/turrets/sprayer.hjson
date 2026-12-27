@@ -40,6 +40,8 @@ ammoTypes: {
         hitColor: 725a86
         speed: 5
         damage: 0
+        status: Corroded
+        statusDuration: 30
         lifetime: 28
         boilTime: 1000000000
         ammoMultiplier: 1
