@@ -7,7 +7,6 @@ require("flamible");
 require("sporeCultivator");
 require("windAirIcon");
 require("unitFabricator");
-require("techTree");
 require("shieldWalls");
 require("teamColourTint");
 require("point");

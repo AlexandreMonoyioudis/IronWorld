@@ -12,7 +12,6 @@ Events.on(WorldLoadEvent, function () {
         if (team === Team.derelict || !team.isAI()) continue;
 
         const rules = team.rules();
-        rules.infiniteResources = false;
         if (typeof rules.fillItems !== "undefined") rules.fillItems = false;
         rules.buildAi = teamHasCageGuardCore(team);
     }
