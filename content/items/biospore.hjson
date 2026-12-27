@@ -8,7 +8,7 @@ radioactivity: 0
 charge: 0
 shownPlanets: ["IronWorld"]
 research: {
-    parent: spore-pod
+    parent: gravel
     objectives: [
         {
             type: Produce

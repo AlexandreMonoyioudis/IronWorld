@@ -34,7 +34,7 @@ consumes: {
 }
 requirements: ["Iron/90", "Cobalt/50", "Permendur/20"]
 research: {
-    parent: Vacuum-Induction-Melter
+    parent: spore-solidifier
     objectives: [
         {
             type: SectorComplete

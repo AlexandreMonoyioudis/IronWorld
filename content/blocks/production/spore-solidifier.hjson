@@ -58,5 +58,11 @@ requirements: [
 
 category: crafting
 research: {
-    parent: spore-cultivator
+    parent: Vacuum-Induction-Melter
+    objectives: [
+        {
+            type: SectorComplete
+            preset: Strange-Signals
+        }
+    ]
 }
