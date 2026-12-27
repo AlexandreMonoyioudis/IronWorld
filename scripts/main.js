@@ -3,6 +3,7 @@ require("bios/crawlers");
 require("bios/insects");
 require("bios/abominations");
 require("bios/organicBlocks");
+require("flamible");
 require("sporeCultivator");
 require("windAirIcon");
 require("unitFabricator");

@@ -23,6 +23,17 @@ ammoTypes: {
         statusDuration: 120
         ammoMultiplier: 1
     }
+    fuel: {
+        type: LiquidBulletType
+        liquid: fuel
+        hitColor: 4b5320
+        speed: 5
+        damage: 1
+        lifetime: 28
+        status: flamible
+        statusDuration: 3000
+        ammoMultiplier: 2
+    }
     stale-air: {
         type: LiquidBulletType
         liquid: stale-air
