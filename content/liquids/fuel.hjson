@@ -1,0 +1,12 @@
+name: Fuel
+color: "4b5320"
+flammability: 1.2
+explosiveness: 1.2
+temperature: 0.5
+viscosity: 0.75
+heatCapacity: 0.7
+coolant: false
+shownPlanets: ["IronWorld"]
+research: {
+    parent: biospore
+}
