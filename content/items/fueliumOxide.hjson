@@ -1,0 +1,9 @@
+name: "Fuelium Oxide"
+color: "A9C96B"
+hardness: 2
+flammability: 0.2
+explosiveness: 0.2
+radioactivity: 0
+charge: 0.1
+shownPlanets: ["IronWorld"]
+research: fuelium

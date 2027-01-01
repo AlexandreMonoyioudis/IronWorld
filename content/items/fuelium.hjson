@@ -1,0 +1,9 @@
+name: "Fuelium"
+color: "7BAF29"
+hardness: 3
+flammability: 1.4
+explosiveness: 0.6
+radioactivity: 0
+charge: 0
+shownPlanets: ["IronWorld"]
+research: Permendur
